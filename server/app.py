@@ -424,5 +424,209 @@ def modify_personal_information_data():
 
     return render_template("instructor/modifyPersonalInformation.html", success=True, instructor=instructor)
 
+
+#student
+@app.route("/student/registerForClass")
+def register_for_class():
+    return render_template("student/registerForClass.html")
+
+@app.route("/student/registerForClassData", methods=["GET"])
+def register_for_class_data():
+    course_id = request.args.get("courseid")
+    section_number = request.args.get("sec_number")
+    semester = request.args.get("semester")
+    year = request.args.get("year")
+
+    conn = get_db_connection()
+    cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+    cursor.execute("select student_id from student where user_id = %s", (session["user_id"]))
+    student = cursor.fetchone()
+    student_id = student["student_id"]
+
+    try:
+        cursor.callproc("student_register_for_class", [student_id, course_id, section_number, semester, year])
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cursor.close()
+        conn.close()
+
+    return render_template("student/registerForClass.html", success=True)
+
+@app.route("/student/dropClass")
+def drop_class():
+    return render_template("student/dropClass.html")
+
+@app.route("/student/dropClassData", methods=["GET"])
+def drop_class_data():
+    course_id = request.args.get("courseid")
+    section_number = request.args.get("sec_number")
+    semester = request.args.get("semester")
+    year = request.args.get("year")
+
+    conn = get_db_connection()
+    cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+    cursor.execute("select student_id from student where user_id = %s", (session["user_id"]))
+    student = cursor.fetchone()
+    student_id = student["student_id"]
+
+    try:
+        cursor.callproc("student_drop_class", [student_id, course_id, section_number, semester, year])
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cursor.close()
+        conn.close()
+
+    return render_template("student/dropClass.html", success=True)
+
+@app.route("/student/checkFinalGrades")
+def check_final_grades():
+    conn = get_db_connection()
+    cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+    cursor.execute("select student_id from student where user_id = %s", (session["user_id"]))
+    student = cursor.fetchone()
+    student_id = student["student_id"]  
+
+    try:
+        cursor.callproc("student_check_grades", (student_id,))
+        grades = cursor.fetchall()
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cursor.close()
+        conn.close()
+    
+    return render_template("student/checkFinalGrades.html", grades=grades)
+
+@app.route("/student/checkCourses")
+def check_courses():
+    return render_template("student/checkCourses.html")
+
+@app.route("/student/checkCoursesData", methods=["GET"])
+def check_courses_data():
+    semester = request.args.get("semester")
+    year = request.args.get("year")
+
+    conn = get_db_connection()
+    cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+    cursor.execute("select student_id from student where user_id = %s", (session["user_id"]))
+    student = cursor.fetchone()
+    student_id = student["student_id"]
+
+    try:
+        cursor.callproc("student_check_courses", (student_id, semester, year))
+        courses = cursor.fetchall()
+        if not courses:
+            return render_template("student/checkCourses.html", error="No courses found for the specified semester and year.")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cursor.close()
+        conn.close()
+
+    return render_template("student/checkCourses.html", courses=courses)
+
+@app.route("/student/checkSectionInformation")
+def check_section_information():
+    return render_template("student/checkSectionInformation.html")
+
+@app.route("/student/checkSectionInformationData", methods=["GET"])
+def check_section_information_data():
+    course_id = request.args.get("courseid")
+    section_number = request.args.get("sec_number")
+    semester = request.args.get("semester")
+    year = request.args.get("year")
+
+    conn = get_db_connection()
+    cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+    try:
+        cursor.callproc("student_check_section_information", (course_id, section_number, semester, year))
+        section_info = cursor.fetchall()
+
+        if not section_info:
+            return render_template("student/checkSectionInformation.html", error="Section not found.")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cursor.close()
+        conn.close()
+
+    return render_template("student/checkSectionInformation.html", section_info=section_info)
+
+@app.route("/student/checkAdvisorInformation")
+def check_advisor_information():
+    conn = get_db_connection()
+    cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+    cursor.execute("select student_id from student where user_id = %s", (session["user_id"]))
+    student = cursor.fetchone()
+    student_id = student["student_id"]  
+
+    try:
+        cursor.callproc("student_check_advisor_information", (student_id,))
+        advisor = cursor.fetchone()
+        if not advisor:
+            return render_template("student/checkAdvisorInformation.html", error="Advisor not found.")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cursor.close()
+        conn.close()
+    
+    return render_template("student/checkAdvisorInformation.html", advisor=advisor)
+
+@app.route("/student/modifyInformation")
+def modify_information():
+    conn = get_db_connection()
+    cursor = conn.cursor(pymysql.cursors.DictCursor)
+    cursor.execute("select first_name, middle_name, last_name, email from student where user_id = %s", (session["user_id"]))
+    student = cursor.fetchone()
+    return render_template("student/modifyInformation.html", student=student)
+
+@app.route("/student/modifyInformationData", methods=["POST"])
+def modify_information_data():
+    first_name = request.form["first_name"]
+    middle_name = request.form["middle_name"]
+    last_name = request.form["last_name"]
+    email = request.form["email"]
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("select student_id from student where user_id = %s", (session["user_id"]))
+    student = cursor.fetchone()
+    student_id = student["student_id"]
+
+    try:
+        cursor.callproc("student_modify_information", [student_id, first_name, middle_name, last_name, email])
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cursor.close()
+        conn.close()
+
+    return render_template("student/modifyInformation.html", success=True, student=student)
+
 if __name__ == "__main__":
     app.run(debug=True)
+

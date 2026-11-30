@@ -13,5 +13,33 @@
     <p>Username: {{ session["username"] }}</p>  <!-- {{ username }}-->
 
     <a href="/logout">Logout</a>
+
+    <form action = "{{ url_for('register_for_class')}}" method="get">
+            <button type="submit">Register for Class</button>
+    </form>
+
+    <form action = "{{ url_for('drop_class')}}" method="get">
+            <button type="submit">Drop Class</button>
+    </form>
+
+    <form action = "{{ url_for('check_final_grades')}}" method="get">
+            <button type="submit">Check Final Grades</button>
+    </form>
+
+    <form action = "{{ url_for('check_courses')}}" method="get">
+            <button type="submit">Check Courses</button>
+    </form>
+
+    <form action = "{{ url_for('check_section_information')}}" method="get">
+            <button type="submit">Check Section Information</button>
+    </form>
+
+    <form action = "{{ url_for('check_advisor_information')}}" method="get">
+            <button type="submit">Check Advisor Information</button>
+    </form>
+
+    <form action = "{{ url_for('modify_information')}}" method="get">
+            <button type="submit">Modify Information</button>
+    </form>
 </body>
 </html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    
+    <h1>Student Dashboard</h1>
+    <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
+    <p>Username: {{ session["username"] }}</p>  <!-- {{ username }}-->
+    
+    <a href="/logout">Logout</a>
+    <h3>Check Section Information</h3>
+
+    <form action="{{ url_for('check_section_information_data') }}" method="get">
+        <label>Course ID: </label>
+                <input type="text" name ="courseid" required><br>
+        <label>Section Number: </label>
+                <input type="text" name ="sec_number" required><br>
+        <label>Semester: </label>
+                <select name="semester" required>
+                    <option value="" disabled selected>Select Semester</option>
+                    <option value="Spring">Spring</option>
+                    <option value="Fall">Fall</option>
+                    <option value="Summer">Summer</option>
+                </select><br>
+        <label>Year: </label>
+                <select name="year" required>
+                    <option value="" disabled selected>Select Year</option>
+                    <option value="2017">2017</option>
+                    <option value="2018">2018</option>
+                </select><br>
+
+        <button type="submit">Submit</button>
+    </form>
+
+    {% if section_info is defined %}
+        
+        <p><b>Course ID:</b> {{ section_info[0]["course_id"] }}</p>
+        <p><b>Section Number:</b> {{ section_info[0]["sec_number"] }}</p>
+        <p><b>Semester:</b> {{ section_info[0]["semester"] }}</p>          
+        <p><b>Year:</b> {{ section_info[0]["year"] }}</p>
+        <p><b>Building:</b> {{ section_info[0]["building"] }}</p>
+        <p><b>Room Number:</b> {{ section_info[0]["room_number"] }}</p>
+        <p><b>Time Slot ID:</b> {{ section_info[0]["time_slot_id"] }}</p>
+    {% endif %}
+
+    {% if error is defined %}
+        <p>{{ error }}</p>
+    {% endif %}
+    
+    <form action = "{{ url_for('student')}}" method="get">
+            <button type="submit">Done</button>
+    </form>
+</body>
+</html>
