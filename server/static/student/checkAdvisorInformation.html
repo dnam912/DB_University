@@ -6,7 +6,8 @@
     <title>Student Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="student-page">
+    {% include "student/_sidebar.html" %}
     
     <h1>Student Dashboard</h1>
     <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
