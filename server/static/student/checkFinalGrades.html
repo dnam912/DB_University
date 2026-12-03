@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="student-page">
+    {% include "student/_sidebar.html" %}
+    
+    <h1>Student Dashboard</h1>
+    <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
+    <p>Username: {{ session["username"] }}</p>  <!-- {{ username }}-->
+    
+    <a href="/logout">Logout</a>
+    <h3>Check Final Grades</h3>
+
+        <table>
+            <tr>
+                <th>Course ID</th>
+                <th>Grade</th>
+            </tr>
+            {% for grade in grades %}
+            <tr>
+                <td>{{ grade["course_id"] }}</td>
+                <td>{{ grade["grade"] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    <form action = "{{ url_for('student')}}" method="get">
+            <button type="submit">Done</button>
+    </form>
+</body>
+</html>

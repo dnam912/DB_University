@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="student-page">
+    {% include "student/_sidebar.html" %}
+    
+    <h1>Student Dashboard</h1>
+    <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
+    <p>Username: {{ session["username"] }}</p>  <!-- {{ username }}-->
+    
+    <a href="/logout">Logout</a>
+    <h3>Check Courses</h3>
+
+    <form action="{{ url_for('check_courses_data') }}" method="get">
+        <label>Semester: </label>
+                <select name="semester" required>
+                    <option value="" disabled selected>Select Semester</option>
+                    <option value="Spring">Spring</option>
+                    <option value="Fall">Fall</option>
+                    <option value="Summer">Summer</option>
+                </select><br>
+        <label>Year: </label>
+                <select name="year" required>
+                    <option value="" disabled selected>Select Year</option>
+                    <option value="2017">2017</option>
+                    <option value="2018">2018</option>
+                </select><br>
+
+        <button type="submit">Submit</button>
+    </form>
+
+    {% if courses is defined %}
+    <table>
+            <tr>
+                <th>Course ID</th>
+                <th>Status</th>
+            </tr>
+            {% for course in courses %}
+            <tr>
+                <td>{{ course["course_id"] }}</td>
+                <td>{{ course["status"] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+
+    {% if error is defined %}
+        <p>{{ error }}</p>
+    {% endif %}
+    
+    <form action = "{{ url_for('student')}}" method="get">
+            <button type="submit">Done</button>
+    </form>
+</body>
+</html>

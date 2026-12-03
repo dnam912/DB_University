@@ -1,0 +1,32 @@
+<button
+    type="button"
+    class="instructor-sidebar-toggle"
+    aria-controls="instructor-sidebar"
+    aria-expanded="true"
+>
+    Hide navigation
+</button>
+<nav id="instructor-sidebar" class="instructor-sidebar" aria-label="Instructor navigation">
+    <h2>Instructor</h2>
+    <a href="{{ url_for('instructor') }}">Dashboard</a>
+    <a href="{{ url_for('submit_grades') }}">Submit Grades</a>
+    <a href="{{ url_for('change_grades') }}">Change Grades</a>
+    <a href="{{ url_for('add_student_as_advisor') }}">Add Student as Advisor</a>
+    <a href="{{ url_for('remove_student_as_advisor') }}">Remove Student as Advisor</a>
+    <a href="{{ url_for('modify_course_prerequisites') }}">Modify Course Prerequisites</a>
+    <a href="{{ url_for('remove_student_from_section') }}">Remove Student from Section</a>
+    <a href="{{ url_for('check_section_roster') }}">Check Section Roster</a>
+    <a href="{{ url_for('check_sections_teaching') }}">Check Sections Teaching</a>
+    <a href="{{ url_for('modify_personal_information') }}">Modify Personal Information</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</nav>
+<script>
+    const sidebarToggle = document.querySelector(".instructor-sidebar-toggle");
+    const instructorPage = document.querySelector(".instructor-page");
+
+    sidebarToggle.addEventListener("click", () => {
+        const isHidden = instructorPage.classList.toggle("sidebar-hidden");
+        sidebarToggle.setAttribute("aria-expanded", String(!isHidden));
+        sidebarToggle.textContent = isHidden ? "Show navigation" : "Hide navigation";
+    });
+</script>

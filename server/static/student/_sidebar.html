@@ -1,0 +1,30 @@
+<button
+    type="button"
+    class="student-sidebar-toggle"
+    aria-controls="student-sidebar"
+    aria-expanded="true"
+>
+    Hide navigation
+</button>
+<nav id="student-sidebar" class="student-sidebar" aria-label="Student navigation">
+    <h2>Student</h2>
+    <a href="{{ url_for('student') }}">Dashboard</a>
+    <a href="{{ url_for('register_for_class') }}">Register for Class</a>
+    <a href="{{ url_for('drop_class') }}">Drop Class</a>
+    <a href="{{ url_for('check_final_grades') }}">Check Final Grades</a>
+    <a href="{{ url_for('check_courses') }}">Check Courses</a>
+    <a href="{{ url_for('check_section_information') }}">Check Section Information</a>
+    <a href="{{ url_for('check_advisor_information') }}">Check Advisor Information</a>
+    <a href="{{ url_for('modify_information') }}">Modify Information</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</nav>
+<script>
+    const studentSidebarToggle = document.querySelector(".student-sidebar-toggle");
+    const studentPage = document.querySelector(".student-page");
+
+    studentSidebarToggle.addEventListener("click", () => {
+        const isHidden = studentPage.classList.toggle("sidebar-hidden");
+        studentSidebarToggle.setAttribute("aria-expanded", String(!isHidden));
+        studentSidebarToggle.textContent = isHidden ? "Show navigation" : "Hide navigation";
+    });
+</script>
