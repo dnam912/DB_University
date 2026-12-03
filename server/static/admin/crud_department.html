@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    
+    <h1>Admin Dashboard</h1>
+    <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
+    <p>Username: {{ session["username"] }}</p>  <!-- {{ username }}-->
+    <a href="/logout">Logout</a>
+    <a href="{{ url_for('admin') }}">Back</a>
+    
+    <h3>CRUD Department</h3>
+
+    <!-- Create -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('create-section')">Create Department</button>
+    </div>
+    <div id="create-section" class="toggle-panel">
+        <form action="{{ url_for('admin_create_department') }}" method="POST">
+            <h3>Create New Department</h3>
+
+            <label>Department ID:</label>
+            <input type="text" name="dept_id" maxlength="20" required><br>
+
+            <label>Building:</label>
+            <input type="text" name="dept_building" maxlength="30" required><br>
+
+            <label>Budget:</label>
+            <input type="number" step="0.01" name="budget" min="0" required><br>
+
+            <label>Department Name:</label>
+            <input type="text" name="dept_name" maxlength="50" required><br>
+
+            <button type="submit">Create</button>
+        </form>
+    </div>
+
+    <!-- Read -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('read-section')">Read Department</button>
+    </div>
+    <div id="read-section" class="toggle-panel"
+         {% if request.endpoint == 'admin_read_department' %}style="display: block;"{% endif %}>
+        <form onsubmit="readDepartment(event)">
+            <h3>Read Department</h3>
+
+            <label>Department ID:</label>
+            <input type="text"
+                   name="dept_id"
+                   value="{{ department.dept_id if department and request.endpoint == 'admin_read_department' else '' }}"
+                   maxlength="20"
+                   required><br>
+
+            <button type="submit">Load</button>
+
+            {% if department and request.endpoint == 'admin_read_department' %}
+                <p><strong>Department ID:</strong> {{ department.dept_id }}</p>
+                <p><strong>Building:</strong> {{ department.dept_building }}</p>
+                <p><strong>Budget:</strong> {{ department.budget }}</p>
+                <p><strong>Name:</strong> {{ department.dept_name }}</p>
+                <a href="{{ url_for('admin_read_all_departments') }}">Close</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Update -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('update-section')">Update Department</button>
+    </div>
+    <div id="update-section" class="toggle-panel"
+         {% if request.endpoint == 'admin_update_department' %}style="display: block;"{% endif %}>
+        <form action="{{ url_for('admin_update_department') }}" method="POST">
+            <h3>Update Department</h3>
+
+            <label>Department ID:</label>
+            <input type="text"
+                   name="dept_id"
+                   value="{{ department.dept_id if department and request.endpoint == 'admin_update_department' else '' }}"
+                   maxlength="20"
+                   required><br>
+
+            <button type="submit" formmethod="GET" formnovalidate>Load</button>
+
+            {% if department and request.endpoint == 'admin_update_department' %}
+                <label>Building:</label>
+                <input type="text" name="dept_building" value="{{ department.dept_building }}" maxlength="30" required><br>
+
+                <label>Budget:</label>
+                <input type="number" step="0.01" name="budget" value="{{ department.budget }}" min="0" required><br>
+
+                <label>Department Name:</label>
+                <input type="text" name="dept_name" value="{{ department.dept_name }}" maxlength="50" required><br>
+
+                <button type="submit">Update</button>
+                <a href="{{ url_for('admin_read_all_departments') }}">Cancel</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Delete -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('delete-section')">Delete Department</button>
+    </div>
+    <div id="delete-section" class="toggle-panel">
+        <form action="{{ url_for('admin_delete_department') }}" method="POST">
+            <h3>Delete Department</h3>
+
+            <label>Department ID:</label>
+            <input type="text" name="dept_id" maxlength="20" required><br>
+
+            <button type="submit" onclick="return confirm('Delete this department?');">Delete</button>
+        </form>
+    </div>
+
+    <!-- All Departments -->
+    <h3>Departments</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Dept ID</th>
+                <th>Building</th>
+                <th>Budget</th>
+                <th>Name</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for department in departments %}
+                <tr>
+                    <td>{{ department.dept_id }}</td>
+                    <td>{{ department.dept_building }}</td>
+                    <td>{{ department.budget }}</td>
+                    <td>{{ department.dept_name }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_read_department', dept_id=department.dept_id) }}">View</a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        function toggleSection(sectionId) {
+            const target = document.getElementById(sectionId);
+            const isOpen = (target.style.display === 'block');
+
+            for (const panel of document.querySelectorAll('.toggle-panel')) {
+                panel.style.display = 'none';
+            }
+
+            target.style.display = isOpen ? 'none' : 'block';
+        }
+
+        function readDepartment(event) {
+            event.preventDefault();
+            const deptId = event.target.dept_id.value;
+            location.href = '/admin/departments/' + encodeURIComponent(deptId);
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    
+    <h1>Admin Dashboard</h1>
+    <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
+    <p>Username: {{ session["username"] }}</p>  <!-- {{ username }}-->
+    <a href="/logout">Logout</a>
+    <a href="{{ url_for('admin') }}">Back</a>
+
+    <h3>Modify My Personal Information</h3>
+
+    <form action="{{ url_for('admin_modify_personal_information') }}" method="POST">
+        <label for="first_name">First Name: </label>
+            <input type="text" name="first_name" value="{{ admin.first_name }}" maxlength="20" required><br>
+
+        <label for="middle_name">Middle Name: </label>
+            <input type="text" name="middle_name" value="{{ admin.middle_name or '' }}" maxlength="20"><br>
+
+        <label for="last_name">Last Name: </label>
+            <input type="text" name="last_name" value="{{ admin.last_name }}" maxlength="20" required><br>
+
+        <label for="email">Email: </label>
+            <input type="email" name="email" value="{{ admin.email }}" maxlength="30" required><br>
+
+        <button type="submit">Submit</button>
+    </form>
+
+    {% if success %}
+        <p>Information updated</p>
+    {% endif %}
+
+    <form action="{{ url_for('admin') }}" method="GET">
+        <button type="submit">Done</button>
+    </form>
+
+</body>
+</html>

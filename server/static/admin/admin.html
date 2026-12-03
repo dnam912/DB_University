@@ -11,7 +11,44 @@
     <h1>Admin Dashboard</h1>
     <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
     <p>Username: {{ session["username"] }}</p>  <!-- {{ username }}-->
-
     <a href="/logout">Logout</a>
+
+
+    <form action="{{ url_for('admin_read_all_instructors') }}" method="GET">
+        <button type="submit">CRUD Instructor</button>
+    </form>
+
+    <form action="{{ url_for('admin_read_all_students') }}" method="GET">
+        <button type="submit">CRUD Student</button>
+    </form>
+
+    <form action="{{ url_for('admin_read_all_courses') }}" method="GET">
+        <button type="submit">CRUD Course</button>
+    </form>
+
+    <form action="{{ url_for('admin_read_all_departments') }}" method="GET">
+        <button type="submit">CRUD Department</button>
+    </form>
+
+    <form action="{{ url_for('admin_read_all_classrooms') }}" method="GET">
+        <button type="submit">CRUD Classroom</button>
+    </form>
+
+    <form action="{{ url_for('admin_read_all_sections') }}" method="GET">
+        <button type="submit">CRUD Section</button>
+    </form>
+
+    <form action="{{ url_for('admin_read_all_time_slots') }}" method="GET">
+        <button type="submit">CRUD Timeslot</button>
+    </form>
+
+    <form action="{{ url_for('admin_instructor_to_section') }}" method="GET">
+        <button type="submit">Instructor to Section</button>
+    </form>
+
+    <form action="{{ url_for('admin_modify_personal_information') }}" method="GET">
+        <button type="submit">Modify Personal Info</button>
+    </form>
+
 </body>
 </html>
