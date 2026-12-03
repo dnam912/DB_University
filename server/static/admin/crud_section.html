@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    
+    <h1>Admin Dashboard</h1>
+    <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
+    <p>Username: {{ session["username"] }}</p>  <!-- {{ username }}-->
+    <a href="/logout">Logout</a>
+     <a href="{{ url_for('admin') }}">Back</a>
+     
+    <h3>CRUD Section</h3>
+
+    <!-- Create -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('create-section')">Create Section</button>
+    </div>
+    <div id="create-section" class="toggle-panel">
+        <form action="{{ url_for('admin_create_section') }}" method="POST">
+            <h3>Create New Section</h3>
+
+            <label>Course ID:</label>
+            <input type="text" name="course_id" maxlength="10" required><br>
+
+            <label>Section Number:</label>
+            <input type="text" name="sec_number" maxlength="10" required><br>
+
+            <label>Semester:</label>
+            <input type="text" name="semester" maxlength="6" required><br>
+
+            <label>Year:</label>
+            <input type="number" name="year" min="1900" max="9999" required><br>
+
+            <label>Building:</label>
+            <input type="text" name="building" maxlength="15"><br>
+
+            <label>Room Number:</label>
+            <input type="text" name="room_number" maxlength="7"><br>
+
+            <label>Time Slot:</label>
+            <input type="text" name="time_slot" maxlength="10"><br>
+
+            <button type="submit">Create</button>
+        </form>
+    </div>
+
+    <!-- Read -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('read-section')">Read Section</button>
+    </div>
+    <div id="read-section" class="toggle-panel"
+         {% if request.endpoint == 'admin_read_section' %}style="display: block;"{% endif %}>
+        <form onsubmit="readSection(event)">
+            <h3>Read Section</h3>
+
+            <label>Course ID:</label>
+            <input type="text"
+                   name="course_id"
+                   value="{{ section.course_id if section and request.endpoint == 'admin_read_section' else '' }}"
+                   maxlength="10"
+                   required><br>
+
+            <label>Section Number:</label>
+            <input type="text"
+                   name="sec_number"
+                   value="{{ section.sec_number if section and request.endpoint == 'admin_read_section' else '' }}"
+                   maxlength="10"
+                   required><br>
+
+            <label>Semester:</label>
+            <input type="text"
+                   name="semester"
+                   value="{{ section.semester if section and request.endpoint == 'admin_read_section' else '' }}"
+                   maxlength="6"
+                   required><br>
+
+            <label>Year:</label>
+            <input type="number"
+                   name="year"
+                   value="{{ section.year if section and request.endpoint == 'admin_read_section' else '' }}"
+                   min="1900"
+                   max="9999"
+                   required><br>
+
+            <button type="submit">Load</button>
+
+            {% if section and request.endpoint == 'admin_read_section' %}
+                <p><strong>Course ID:</strong> {{ section.course_id }}</p>
+                <p><strong>Section Number:</strong> {{ section.sec_number }}</p>
+                <p><strong>Semester:</strong> {{ section.semester }}</p>
+                <p><strong>Year:</strong> {{ section.year }}</p>
+                <p><strong>Building:</strong> {{ section.building or '' }}</p>
+                <p><strong>Room Number:</strong> {{ section.room_number or '' }}</p>
+                <p><strong>Time Slot:</strong> {{ section.time_slot or '' }}</p>
+                <a href="{{ url_for('admin_read_all_sections') }}">Close</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Update -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('update-section')">Update Section</button>
+    </div>
+    <div id="update-section" class="toggle-panel"
+         {% if request.endpoint == 'admin_update_section' %}style="display: block;"{% endif %}>
+        <form action="{{ url_for('admin_update_section') }}" method="POST">
+            <h3>Update Section</h3>
+
+            <label>Course ID:</label>
+            <input type="text"
+                   name="course_id"
+                   value="{{ section.course_id if section and request.endpoint == 'admin_update_section' else '' }}"
+                   maxlength="10"
+                   required><br>
+
+            <label>Section Number:</label>
+            <input type="text"
+                   name="sec_number"
+                   value="{{ section.sec_number if section and request.endpoint == 'admin_update_section' else '' }}"
+                   maxlength="10"
+                   required><br>
+
+            <label>Semester:</label>
+            <input type="text"
+                   name="semester"
+                   value="{{ section.semester if section and request.endpoint == 'admin_update_section' else '' }}"
+                   maxlength="6"
+                   required><br>
+
+            <label>Year:</label>
+            <input type="number"
+                   name="year"
+                   value="{{ section.year if section and request.endpoint == 'admin_update_section' else '' }}"
+                   min="1900"
+                   max="9999"
+                   required><br>
+
+            <button type="submit" formmethod="GET" formnovalidate>Load</button>
+
+            {% if section and request.endpoint == 'admin_update_section' %}
+                <label>Building:</label>
+                <input type="text" name="building" value="{{ section.building or '' }}" maxlength="15"><br>
+
+                <label>Room Number:</label>
+                <input type="text" name="room_number" value="{{ section.room_number or '' }}" maxlength="7"><br>
+
+                <label>Time Slot:</label>
+                <input type="text" name="time_slot" value="{{ section.time_slot or '' }}" maxlength="10"><br>
+
+                <button type="submit">Update</button>
+                <a href="{{ url_for('admin_read_all_sections') }}">Cancel</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Delete -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('delete-section')">Delete Section</button>
+    </div>
+    <div id="delete-section" class="toggle-panel">
+        <form action="{{ url_for('admin_delete_section') }}" method="POST">
+            <h3>Delete Section</h3>
+
+            <label>Course ID:</label>
+            <input type="text" name="course_id" maxlength="10" required><br>
+
+            <label>Section Number:</label>
+            <input type="text" name="sec_number" maxlength="10" required><br>
+
+            <label>Semester:</label>
+            <input type="text" name="semester" maxlength="6" required><br>
+
+            <label>Year:</label>
+            <input type="number" name="year" min="1900" max="9999" required><br>
+
+            <button type="submit" onclick="return confirm('Delete this section?');">Delete</button>
+        </form>
+    </div>
+
+    <!-- All Sections -->
+    <h3>Sections</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Course ID</th>
+                <th>Section</th>
+                <th>Semester</th>
+                <th>Year</th>
+                <th>Building</th>
+                <th>Room Number</th>
+                <th>Time Slot</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for section in sections %}
+                <tr>
+                    <td>{{ section.course_id }}</td>
+                    <td>{{ section.sec_number }}</td>
+                    <td>{{ section.semester }}</td>
+                    <td>{{ section.year }}</td>
+                    <td>{{ section.building or '' }}</td>
+                    <td>{{ section.room_number or '' }}</td>
+                    <td>{{ section.time_slot or '' }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_read_section', 
+                                    course_id=section.course_id, 
+                                    sec_number=section.sec_number, 
+                                    semester=section.semester, 
+                                    year=section.year) }}">View
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        function toggleSection(sectionId) {
+            const target = document.getElementById(sectionId);
+            const isOpen = (target.style.display === 'block');
+
+            for (const panel of document.querySelectorAll('.toggle-panel')) {
+                panel.style.display = 'none';
+            }
+
+            target.style.display = isOpen ? 'none' : 'block';
+        }
+
+        function readSection(event) {
+            event.preventDefault();
+            const courseId = event.target.course_id.value;
+            const secNumber = event.target.sec_number.value;
+            const semester = event.target.semester.value;
+            const year = event.target.year.value;
+            location.href = '/admin/sections/' + encodeURIComponent(courseId)
+                          + '/' + encodeURIComponent(secNumber)
+                          + '/' + encodeURIComponent(semester)
+                          + '/' + encodeURIComponent(year);
+        }
+    </script>
+
+    
+</body>
+</html>

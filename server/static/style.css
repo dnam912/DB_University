@@ -161,4 +161,27 @@ button {
     .student-sidebar a {
         flex: 1 1 165px;
     }
+/* Toggle Panels */
+.toggle-btn {
+    width: 100%;
+}
+.toggle-panel {
+    display: none;
+    border-bottom: 1px solid #ccc;
+    padding: 15px 0;
+    margin-bottom: 15px;
+}
+.toggle-panel h3 {
+    text-align: center;
+}
+
+/* Table */
+table {
+    width: 80%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 8px;
+    text-align: center;
 }

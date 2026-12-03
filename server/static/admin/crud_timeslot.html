@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    
+    <h1>Admin Dashboard</h1>
+    <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
+    <p>Username: {{ session["username"] }}</p>  <!-- {{ username }}-->
+    <a href="/logout">Logout</a>
+    <a href="{{ url_for('admin') }}">Back</a>
+
+    <h3>CRUD Timeslot</h3>
+
+
+    <!-- Create -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('create-section')">Create Timeslot</button>
+    </div>
+    <div id="create-section" class="toggle-panel">
+        <form action="{{ url_for('admin_create_time_slot') }}" method="POST">
+            <h3>Create New Timeslot</h3>
+
+            <label>Timeslot ID:</label>
+            <input type="text" name="time_slot_id" maxlength="10" required><br>
+
+            <label>Day:</label>
+            <input type="text" name="day" maxlength="10" required><br>
+
+            <label>Start Time:</label>
+            <input type="time" name="start_time" required><br>
+
+            <label>End Time:</label>
+            <input type="time" name="end_time" required><br>
+
+            <button type="submit">Create</button>
+        </form>
+    </div>
+
+    <!-- Read -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('read-section')">Read Timeslot</button>
+    </div>
+    <div id="read-section" class="toggle-panel"
+         {% if request.endpoint == 'admin_read_time_slot' %}style="display: block;"{% endif %}>
+        <form onsubmit="readTimeSlot(event)">
+            <h3>Read Timeslot</h3>
+
+            <label>Timeslot ID:</label>
+            <input type="text"
+                   name="time_slot_id"
+                   value="{{ time_slot.time_slot_id if time_slot and request.endpoint == 'admin_read_time_slot' else '' }}"
+                   maxlength="10"
+                   required><br>
+
+            <button type="submit">Load</button>
+
+            {% if time_slot and request.endpoint == 'admin_read_time_slot' %}
+                <p><strong>ID:</strong> {{ time_slot.time_slot_id }}</p>
+                <p><strong>Day:</strong> {{ time_slot.day }}</p>
+                <p><strong>Start Time:</strong> {{ time_slot.start_time }}</p>
+                <p><strong>End Time:</strong> {{ time_slot.end_time }}</p>
+                <a href="{{ url_for('admin_read_all_time_slots') }}">Close</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Update -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('update-section')">Update Timeslot</button>
+    </div>
+    <div id="update-section" class="toggle-panel"
+         {% if request.endpoint == 'admin_update_time_slot' %}style="display: block;"{% endif %}>
+        <form action="{{ url_for('admin_update_time_slot') }}" method="POST">
+            <h3>Update Timeslot</h3>
+
+            <label>Timeslot ID:</label>
+            <input type="text"
+                   name="time_slot_id"
+                   value="{{ time_slot.time_slot_id if time_slot and request.endpoint == 'admin_update_time_slot' else '' }}"
+                   maxlength="10"
+                   required><br>
+
+            <button type="submit" formmethod="GET" formnovalidate>Load</button>
+
+            {% if time_slot and request.endpoint == 'admin_update_time_slot' %}
+                <label>Day:</label>
+                <input type="text" name="day" value="{{ time_slot.day }}" maxlength="10" required><br>
+
+                <label>Start Time:</label>
+                <input type="time" name="start_time" value="{{ time_slot.start_time }}" required><br>
+
+                <label>End Time:</label>
+                <input type="time" name="end_time" value="{{ time_slot.end_time }}" required><br>
+
+                <button type="submit">Update</button>
+                <a href="{{ url_for('admin_read_all_time_slots') }}">Cancel</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Delete -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('delete-section')">Delete Timeslot</button>
+    </div>
+    <div id="delete-section" class="toggle-panel">
+        <form action="{{ url_for('admin_delete_time_slot') }}" method="POST">
+            <h3>Delete Timeslot</h3>
+
+            <label>Timeslot ID:</label>
+            <input type="text" name="time_slot_id" maxlength="10" required><br>
+
+            <button type="submit" onclick="return confirm('Delete this time slot?');">Delete</button>
+        </form>
+    </div>
+
+
+    <!-- All Timeslots -->
+    <h3>Timeslots</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Timeslot ID</th>
+                <th>Day</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for slot in time_slots %}
+                <tr>
+                    <td>{{ slot.time_slot_id }}</td>
+                    <td>{{ slot.day }}</td>
+                    <td>{{ slot.start_time }}</td>
+                    <td>{{ slot.end_time }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_read_time_slot', 
+                                            time_slot_id=slot.time_slot_id) }}">View
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        function toggleSection(sectionId) {
+            const target = document.getElementById(sectionId);
+            const isOpen = (target.style.display === 'block');
+
+            for (const panel of document.querySelectorAll('.toggle-panel')) {
+                panel.style.display = 'none';
+            }
+
+            target.style.display = isOpen ? 'none' : 'block';
+        }
+
+        function readTimeSlot(event) {
+            event.preventDefault();
+            const timeSlotId = event.target.time_slot_id.value;
+            location.href = '/admin/time_slots/' + encodeURIComponent(timeSlotId);
+        }
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    
+    <h1>Instructor Dashboard</h1>
+    <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
+    <p>Username: {{ session["username"] }}</p>  <!-- {{ username }}-->
+    <a href="/logout">Logout</a>
+     <a href="{{ url_for('admin') }}">Back</a>
+
+    <h3>CRUD Classroom</h3>
+
+    <!-- Create -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('create-section')">Create Classroom</button>
+    </div>
+    <div id="create-section" class="toggle-panel">
+        <form action="{{ url_for('admin_create_classroom') }}" method="POST">
+            <h3>Create New Classroom</h3>
+
+            <label>Building:</label>
+            <input type="text" name="building" maxlength="30" required><br>
+
+            <label>Room Number:</label>
+            <input type="text" name="room_number" maxlength="10" required><br>
+
+            <label>Capacity:</label>
+            <input type="number" name="capacity" min="0" max="9999" required><br>
+
+            <button type="submit">Create</button>
+        </form>
+    </div>
+
+    <!-- Read -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('read-section')">Read Classroom</button>
+    </div>
+    <div id="read-section" class="toggle-panel"
+         {% if request.endpoint == 'admin_read_classroom' %}style="display: block;"{% endif %}>
+        <form onsubmit="readClassroom(event)">
+            <h3>Read Classroom</h3>
+
+            <label>Building:</label>
+            <input type="text"
+                   name="building"
+                   value="{{ classroom.building if classroom and request.endpoint == 'admin_read_classroom' else '' }}"
+                   maxlength="30"
+                   required><br>
+
+            <label>Room Number:</label>
+            <input type="text"
+                   name="room_number"
+                   value="{{ classroom.room_number if classroom and request.endpoint == 'admin_read_classroom' else '' }}"
+                   maxlength="10"
+                   required><br>
+
+            <button type="submit">Load</button>
+
+            {% if classroom and request.endpoint == 'admin_read_classroom' %}
+                <p><strong>Building:</strong> {{ classroom.building }}</p>
+                <p><strong>Room Number:</strong> {{ classroom.room_number }}</p>
+                <p><strong>Capacity:</strong> {{ classroom.capacity }}</p>
+                <a href="{{ url_for('admin_read_all_classrooms') }}">Close</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Update -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('update-section')">Update Classroom</button>
+    </div>
+    <div id="update-section" class="toggle-panel"
+         {% if request.endpoint == 'admin_update_classroom' %}style="display: block;"{% endif %}>
+        <form action="{{ url_for('admin_update_classroom') }}" method="POST">
+            <h3>Update Classroom</h3>
+
+            <label>Building:</label>
+            <input type="text"
+                   name="building"
+                   value="{{ classroom.building if classroom and request.endpoint == 'admin_update_classroom' else '' }}"
+                   maxlength="30"
+                   required><br>
+
+            <label>Room Number:</label>
+            <input type="text"
+                   name="room_number"
+                   value="{{ classroom.room_number if classroom and request.endpoint == 'admin_update_classroom' else '' }}"
+                   maxlength="10"
+                   required><br>
+
+            <button type="submit" formmethod="GET" formnovalidate>Load</button>
+
+            {% if classroom and request.endpoint == 'admin_update_classroom' %}
+                <label>Capacity:</label>
+                <input type="number" name="capacity" value="{{ classroom.capacity }}" min="0" max="9999" required><br>
+
+                <button type="submit">Update</button>
+                <a href="{{ url_for('admin_read_all_classrooms') }}">Cancel</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Delete -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('delete-section')">Delete Classroom</button>
+    </div>
+    <div id="delete-section" class="toggle-panel">
+        <form action="{{ url_for('admin_delete_classroom') }}" method="POST">
+            <h3>Delete Classroom</h3>
+
+            <label>Building:</label>
+            <input type="text" name="building" maxlength="30" required><br>
+
+            <label>Room Number:</label>
+            <input type="text" name="room_number" maxlength="10" required><br>
+
+            <button type="submit" onclick="return confirm('Delete this classroom?');">Delete</button>
+        </form>
+    </div>
+
+    <!-- All Classrooms -->
+    <h3>Classrooms</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Building</th>
+                <th>Room Number</th>
+                <th>Capacity</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for classroom in classrooms %}
+                <tr>
+                    <td>{{ classroom.building }}</td>
+                    <td>{{ classroom.room_number }}</td>
+                    <td>{{ classroom.capacity }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_read_classroom', building=classroom.building, room_number=classroom.room_number) }}">View</a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        function toggleSection(sectionId) {
+            const target = document.getElementById(sectionId);
+            const isOpen = (target.style.display === 'block');
+
+            for (const panel of document.querySelectorAll('.toggle-panel')) {
+                panel.style.display = 'none';
+            }
+
+            target.style.display = isOpen ? 'none' : 'block';
+        }
+
+        function readClassroom(event) {
+            event.preventDefault();
+            const building = event.target.building.value;
+            const roomNumber = event.target.room_number.value;
+            location.href = '/admin/classrooms/' + encodeURIComponent(building) + '/' + encodeURIComponent(roomNumber);
+        }
+    </script>
+    
+</body>
+</html>

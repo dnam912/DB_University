@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    
+    <h1>Admin Dashboard</h1>
+    <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
+    <p>Username: {{ session["username"] }}</p>  <!-- {{ username }}-->
+    <a href="/logout">Logout</a>
+    <a href="{{ url_for('admin') }}">Back</a>
+
+    <h3>CRUD Course</h3>
+
+    <!-- Create -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('create-section')">Create Course</button>
+    </div>
+    <div id="create-section" class="toggle-panel">
+        <form action="{{ url_for('admin_create_course') }}" method="POST">
+            <h3>Create New Course</h3>
+
+            <label>Course ID:</label>
+            <input type="text" name="course_id" maxlength="10" required><br>
+
+            <label>Title:</label>
+            <input type="text" name="title" maxlength="50" required><br>
+
+            <label>Department ID:</label>
+            <input type="text" name="dept_id" maxlength="20" required><br>
+
+            <label>Credits:</label>
+            <input type="number" name="credits" min="0" max="99" required><br>
+
+            <button type="submit">Create</button>
+        </form>
+    </div>
+
+    <!-- Read -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('read-section')">Read Course</button>
+    </div>
+    <div id="read-section" class="toggle-panel"
+         {% if request.endpoint == 'admin_read_course' %}style="display: block;"{% endif %}>
+        <form onsubmit="readCourse(event)">
+            <h3>Read Course</h3>
+
+            <label>Course ID:</label>
+            <input type="text"
+                   name="course_id"
+                   value="{{ course.course_id if course and request.endpoint == 'admin_read_course' else '' }}"
+                   maxlength="10"
+                   required><br>
+
+            <button type="submit">Load</button>
+
+            {% if course and request.endpoint == 'admin_read_course' %}
+                <p><strong>Course ID:</strong> {{ course.course_id }}</p>
+                <p><strong>Title:</strong> {{ course.title }}</p>
+                <p><strong>Department ID:</strong> {{ course.dept_id }}</p>
+                <p><strong>Credits:</strong> {{ course.credits }}</p>
+                <a href="{{ url_for('admin_read_all_courses') }}">Close</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Update -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('update-section')">Update Course</button>
+    </div>
+    <div id="update-section" class="toggle-panel"
+         {% if request.endpoint == 'admin_update_course' %}style="display: block;"{% endif %}>
+        <form action="{{ url_for('admin_update_course') }}" method="POST">
+            <h3>Update Course</h3>
+
+            <label>Course ID:</label>
+            <input type="text"
+                   name="course_id"
+                   value="{{ course.course_id if course and request.endpoint == 'admin_update_course' else '' }}"
+                   maxlength="10"
+                   required><br>
+
+            <button type="submit" formmethod="GET" formnovalidate>Load</button>
+
+            {% if course and request.endpoint == 'admin_update_course' %}
+                <label>Title:</label>
+                <input type="text" name="title" value="{{ course.title }}" maxlength="50" required><br>
+
+                <label>Department ID:</label>
+                <input type="text" name="dept_id" value="{{ course.dept_id }}" maxlength="20" required><br>
+
+                <label>Credits:</label>
+                <input type="number" name="credits" value="{{ course.credits }}" min="0" max="99" required><br>
+
+                <button type="submit">Update</button>
+                <a href="{{ url_for('admin_read_all_courses') }}">Cancel</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Delete -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('delete-section')">Delete Course</button>
+    </div>
+    <div id="delete-section" class="toggle-panel">
+        <form action="{{ url_for('admin_delete_course') }}" method="POST">
+            <h3>Delete Course</h3>
+
+            <label>Course ID:</label>
+            <input type="text" name="course_id" maxlength="10" required><br>
+
+            <button type="submit" onclick="return confirm('Delete this course?');">Delete</button>
+        </form>
+    </div>
+
+    <!-- All Courses -->
+    <h3>Courses</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Course ID</th>
+                <th>Title</th>
+                <th>Dept ID</th>
+                <th>Credits</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for course in courses %}
+                <tr>
+                    <td>{{ course.course_id }}</td>
+                    <td>{{ course.title }}</td>
+                    <td>{{ course.dept_id }}</td>
+                    <td>{{ course.credits }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_read_course', course_id=course.course_id) }}">View</a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        function toggleSection(sectionId) {
+            const target = document.getElementById(sectionId);
+            const isOpen = (target.style.display === 'block');
+
+            for (const panel of document.querySelectorAll('.toggle-panel')) {
+                panel.style.display = 'none';
+            }
+
+            target.style.display = isOpen ? 'none' : 'block';
+        }
+
+        function readCourse(event) {
+            event.preventDefault();
+            const courseId = event.target.course_id.value;
+            location.href = '/admin/courses/' + encodeURIComponent(courseId);
+        }
+    </script>
+    
+</body>
+</html>

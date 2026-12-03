@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    
+    <h1>Admin Dashboard</h1>
+    <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
+    <p>Username: {{ session["username"] }}</p>  <!-- {{ username }}-->
+    <a href="/logout">Logout</a>
+    <a href="{{ url_for('admin') }}">Back</a>
+
+    <h3>Instructor to Section</h3>
+    
+    <!-- Assign -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('assign-section')">Assign</button>
+    </div>
+    <div id="assign-section" class="toggle-panel">
+        <h3>Assign Instructor to Section</h3>
+        <form action="{{ url_for('admin_assign_instructor_to_section') }}" method="POST">
+            <label>Teaches ID:</label>
+                <input type="text" name="teaches_id" required><br>
+
+            <label>Instructor ID:</label>
+                <input type="text" name="instructor_id" required><br>
+
+            <label>Course ID:</label>
+                <input type="text" name="course_id" required><br>
+
+            <label>Section Number:</label>
+                <input type="text" name="sec_number" required><br>
+
+            <label>Semester:</label>
+                <input type="text" name="semester" required><br>
+
+            <label>Year:</label>
+                <input type="number" name="year" required><br>
+
+            <button type="submit">Assign</button>
+        </form>
+    </div>
+
+    <!-- Modify -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('modify-section')">Modify</button>
+    </div>
+    <div id="modify-section" class="toggle-panel">
+        <h3>Modify Instructor to Section</h3>
+        <form action="{{ url_for('admin_modify_instructor_to_section') }}" method="POST">
+            <label>Teaches ID:</label>
+                <input type="text" name="teaches_id" value="{{ teaches.teaches_id if teaches else '' }}" required><br>
+
+            <button type="submit" formmethod="GET" formnovalidate>Load</button>
+
+            {% if teaches %}
+                <label>Instructor ID:</label>
+                    <input type="text" name="instructor_id" value="{{ teaches.instructor_id }}" required><br>
+
+                <label>Course ID:</label>
+                    <input type="text" name="course_id" value="{{ teaches.course_id }}" required><br>
+
+                <label>Section Number:</label>
+                    <input type="text" name="sec_number" value="{{ teaches.sec_number }}" required><br>
+
+                <label>Semester:</label>
+                    <input type="text" name="semester" value="{{ teaches.semester }}" required><br>
+
+                <label>Year:</label>
+                    <input type="number" name="year" value="{{ teaches.year }}" required><br>
+
+                <button type="submit">Modify</button>
+            {% endif %}
+        </form>
+
+        {% if teaches %}
+            <script>
+                document.getElementById('modify-section').style.display = 'block';
+            </script>
+        {% endif %}
+    </div>
+
+    <!-- Remove -->
+    <div>
+        <button type="button" class="toggle-btn" onclick="toggleSection('remove-section')">Remove</button>
+    </div>
+    <div id="remove-section" class="toggle-panel">
+        <h3>Remove Instructor to Section</h3>
+        <form action="{{ url_for('admin_remove_instructor_to_section') }}" method="POST">
+            <label>Teaches ID:</label>
+                <input type="text" name="teaches_id" required><br>
+
+            <button type="submit" onclick="return confirm('Remove this assignment?');">Remove</button>
+        </form>
+    </div>
+
+
+    <!--Script for toggle-->
+    <script>
+        function toggleSection(sectionId) {
+            const sections = ['assign-section', 'modify-section', 'remove-section'];
+            const target = document.getElementById(sectionId);
+            const isOpen = target.style.display === 'block';
+
+            sections.forEach(function (id) {
+                document.getElementById(id).style.display = 'none';
+            });
+
+            if (!isOpen) {
+                target.style.display = 'block';
+            }
+        }
+    </script>
+    
+</body>
+</html>
