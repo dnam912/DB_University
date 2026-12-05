@@ -6,7 +6,8 @@
     <title>Admin Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="admin-page">
+    {% include "admin/_sidebar.html" %}
     
     <h1>Admin Dashboard</h1>
     <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->

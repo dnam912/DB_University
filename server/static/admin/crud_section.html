@@ -6,7 +6,8 @@
     <title>Admin Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="admin-page">
+    {% include "admin/_sidebar.html" %}
     
     <h1>Admin Dashboard</h1>
     <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
@@ -16,6 +17,16 @@
      
     <h3>CRUD Section</h3>
 
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p style="color: blue;">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    
     <!-- Create -->
     <div>
         <button type="button" class="toggle-btn" onclick="toggleSection('create-section')">Create Section</button>
@@ -96,7 +107,28 @@
                 <p><strong>Year:</strong> {{ section.year }}</p>
                 <p><strong>Building:</strong> {{ section.building or '' }}</p>
                 <p><strong>Room Number:</strong> {{ section.room_number or '' }}</p>
-                <p><strong>Time Slot:</strong> {{ section.time_slot or '' }}</p>
+                <p><strong>Time Slot ID:</strong> {{ section.time_slot_id or '' }}</p>
+                <p><strong>Day:</strong>
+                    {% for timeslot in time_slots %}
+                        {% if timeslot.time_slot_id == section.time_slot_id %}
+                            {{ timeslot.day or '' }}
+                        {% endif %}
+                    {% endfor %}
+                </p>
+                <p><strong>Start Time:</strong>
+                    {% for timeslot in time_slots %}
+                        {% if timeslot.time_slot_id == section.time_slot_id %}
+                            {{ timeslot.start_time or '' }}
+                        {% endif %}
+                    {% endfor %}
+                </p>
+                <p><strong>End Time:</strong>
+                    {% for timeslot in time_slots %}
+                        {% if timeslot.time_slot_id == section.time_slot_id %}
+                            {{ timeslot.end_time or '' }}
+                        {% endif %}
+                    {% endfor %}
+                </p>
                 <a href="{{ url_for('admin_read_all_sections') }}">Close</a>
             {% endif %}
         </form>
@@ -150,7 +182,7 @@
                 <input type="text" name="room_number" value="{{ section.room_number or '' }}" maxlength="7"><br>
 
                 <label>Time Slot:</label>
-                <input type="text" name="time_slot" value="{{ section.time_slot or '' }}" maxlength="10"><br>
+                <input type="text" name="time_slot" value="{{ section.time_slot_id or '' }}" maxlength="10"><br>
 
                 <button type="submit">Update</button>
                 <a href="{{ url_for('admin_read_all_sections') }}">Cancel</a>
@@ -193,7 +225,10 @@
                 <th>Year</th>
                 <th>Building</th>
                 <th>Room Number</th>
-                <th>Time Slot</th>
+                <th>Time Slot ID</th>
+                <th>Day</th>
+                <th>Start Time</th>
+                <th>End Time</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -206,7 +241,28 @@
                     <td>{{ section.year }}</td>
                     <td>{{ section.building or '' }}</td>
                     <td>{{ section.room_number or '' }}</td>
-                    <td>{{ section.time_slot or '' }}</td>
+                    <td>{{ section.time_slot_id or '' }}</td>
+                    <td>
+                        {% for timeslot in time_slots %}
+                            {% if timeslot.time_slot_id == section.time_slot_id %}
+                                {{ timeslot.day or '' }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% for timeslot in time_slots %}
+                            {% if timeslot.time_slot_id == section.time_slot_id %}
+                                {{ timeslot.start_time or '' }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% for timeslot in time_slots %}
+                            {% if timeslot.time_slot_id == section.time_slot_id %}
+                                {{ timeslot.end_time or '' }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
                     <td>
                         <a href="{{ url_for('admin_read_section', 
                                     course_id=section.course_id, 

@@ -6,7 +6,8 @@
     <title>Admin Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="admin-page">
+    {% include "admin/_sidebar.html" %}
     
     <h1>Admin Dashboard</h1>
     <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
@@ -16,6 +17,16 @@
      
     <h3>CRUD Student</h3>
 
+    
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p style="color: blue;">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    
     <!-- Create -->
     <div>
         <button type="button" class="toggle-btn" onclick="toggleSection('create-section')">Create Student</button>
@@ -39,14 +50,16 @@
             <label>Email:</label>
                 <input type="email" name="email" maxlength="30" required><br>
 
-            <label>Department ID:</label>
-                <input type="text" name="dept_id" maxlength="20" required><br>
+            <label>Department:</label>
+            <select name="dept_id" required>
+                <option value="" disabled selected>-- Select Department --</option>
+                {% for dept in departments %}
+                    <option value="{{ dept.dept_id }}">{{ dept.dept_name }}</option>
+                {% endfor %}
+            </select><br>
 
             <label>Total Credits:</label>
                 <input type="number" name="tot_cred" min="0" max="999" required><br>
-
-            <label>User ID:</label>
-                <input type="text" name="user_id" maxlength="10"><br>
 
             <button type="submit">Create</button>
         </form>
@@ -74,7 +87,14 @@
                 <p><strong>ID:</strong> {{ student.student_id }}</p>
                 <p><strong>Name:</strong> {{ student.first_name }} {{ student.middle_name or '' }} {{ student.last_name }}</p>
                 <p><strong>Email:</strong> {{ student.email }}</p>
-                <p><strong>Department ID:</strong> {{ student.dept_id }}</p>
+                <!--<p><strong>Department ID:</strong> {{ student.dept_id }}</p>-->
+                <p><strong>Department:</strong>
+                    {% for dept in departments %}
+                        {% if dept.dept_id == student.dept_id %}
+                            {{ dept.dept_name }}
+                        {% endif %}
+                    {% endfor %}
+                </p>
                 <p><strong>Total Credits:</strong> {{ student.tot_cred }}</p>
                 <p><strong>User ID:</strong> {{ student.user_id or '' }}</p>
                 <a href="{{ url_for('admin_read_all_students') }}">Close</a>
@@ -113,8 +133,15 @@
                 <label>Email:</label>
                     <input type="email" name="email" value="{{ student.email }}" maxlength="30" required><br>
 
-                <label>Department ID:</label>
-                    <input type="text" name="dept_id" value="{{ student.dept_id }}" maxlength="20" required><br>
+                <label>Department:</label>
+                <select name="dept_id" required>
+                    {% for dept in departments %}
+                        <option value="{{ dept.dept_id }}"
+                            {% if student and student.dept_id == dept.dept_id %}selected{% endif %}>
+                                {{ dept.dept_name }}
+                        </option>
+                    {% endfor %}
+                </select><br>
 
                 <label>Total Credits:</label>
                     <input type="number" name="tot_cred" value="{{ student.tot_cred }}" min="0" max="999" required><br>
@@ -150,7 +177,7 @@
                 <th>Middle Name</th>
                 <th>Last Name</th>
                 <th>Email</th>
-                <th>Dept ID</th>
+                <th>Dept</th>
                 <th>Total Credits</th>
                 <th>User ID</th>
                 <th>Actions</th>
@@ -164,7 +191,14 @@
                     <td>{{ student.middle_name or '' }}</td>
                     <td>{{ student.last_name }}</td>
                     <td>{{ student.email }}</td>
-                    <td>{{ student.dept_id }}</td>
+                    <!--<td>{{ student.dept_id }}</td>-->
+                    <td>
+                        {% for dept in departments %}
+                            {% if dept.dept_id == student.dept_id %}
+                                {{ dept.dept_name }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
                     <td>{{ student.tot_cred }}</td>
                     <td>{{ student.user_id or '' }}</td>
                     <td>

@@ -1,0 +1,39 @@
+<button
+    type="button"
+    class="admin-sidebar-toggle"
+    aria-controls="admin-sidebar"
+    aria-expanded="true"
+>
+    Hide navigation
+</button>
+<nav id="admin-sidebar" class="admin-sidebar" aria-label="Admin navigation">
+    <h2>Admin</h2>
+    <a href="{{ url_for('admin') }}">Dashboard</a>
+    
+    <a href="{{ url_for('admin_read_all_instructors') }}">CRUD Instructor</a>
+    <a href="{{ url_for('admin_read_all_students') }}">CRUD Student</a>
+    <a href="{{ url_for('admin_read_all_courses') }}">CRUD Course</a>
+    <a href="{{ url_for('admin_read_all_departments') }}">CRUD Department</a>
+    <a href="{{ url_for('admin_read_all_classrooms') }}">CRUD Classroom</a>
+    <a href="{{ url_for('admin_read_all_sections') }}">CRUD Section</a>
+    <a href="{{ url_for('admin_read_all_time_slots') }}">CRUD Timeslot</a>
+    <a href="{{ url_for('admin_instructor_to_section') }}">Instructor to Section</a>
+    <a href="{{ url_for('admin_modify_personal_information') }}">Modify Personal Info</a>
+    <a href="{{ url_for('admin_give_avg_grade_by_dept') }}">Give Avg Grade of Students</a>
+    <a href="{{ url_for('admin_give_avg_grade_class_semesters') }}">Give Avg Grade of Class</a>
+    <a href="{{ url_for('admin_show_best_worst_classes_semester') }}">Show Performing Classes</a>
+    <a href="{{ url_for('admin_show_total_students_by_dept') }}">Show Total Students by Dept</a>
+    <a href="{{ url_for('admin_show_current_students_by_dept') }}">Show Current Students by Dept</a>
+    
+    <a href="{{ url_for('logout') }}">Logout</a>
+</nav>
+<script>
+    const adminSidebarToggle = document.querySelector(".admin-sidebar-toggle");
+    const adminPage = document.querySelector(".admin-page");
+
+    adminSidebarToggle.addEventListener("click", () => {
+        const isHidden = adminPage.classList.toggle("sidebar-hidden");
+        adminSidebarToggle.setAttribute("aria-expanded", String(!isHidden));
+        adminSidebarToggle.textContent = isHidden ? "Show navigation" : "Hide navigation";
+    });
+</script>

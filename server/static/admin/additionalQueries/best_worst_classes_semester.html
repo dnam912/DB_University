@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-page">
+    {% include "admin/_sidebar.html" %}
+
+    <h1>Admin Dashboard</h1>
+    <h2>{{ session["name"] }}'s Page</h2>
+    <p>Username: {{ session["username"] }}</p>
+    <a href="/logout">Logout</a>
+    <a href="{{ url_for('admin') }}">Back</a>
+
+    <h3>Best and Worst Performing Classes by Semester</h3>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p style="color: blue;">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Best and Worst Performing Classes for a Selected Semester -->
+    <form action="{{ url_for('admin_show_best_worst_classes_semester') }}" method="GET">
+
+        <label for="semester">Semester:</label>
+        <select name="semester" id="semester" required>
+            <option value="" disabled {% if not selected_semester %}selected{% endif %}>-- Select Semester --</option>
+            {% for row in semesters %}
+                {% set sem_val = row.semester ~ ' ' ~ row.year %}
+                <option value="{{ sem_val }}"
+                    {% if selected_semester == sem_val %}selected{% endif %}>
+                    {{ sem_val }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Show Classes</button>
+    </form>
+
+    <!-- Results -->
+    <div style="margin: 20px 0; padding: 12px; border: 1px solid #ccc; width: fit-content;">
+        {% if selected_semester %}
+            {% if classes %}
+                {% for class in classes %}
+                    <strong>{{ class.status }} Performing Class:</strong>
+                    {{ class.course_id }} - {{ class.title }} (GPA: {{ "%.2f"|format(class.avg_grade) }})<br>
+                {% endfor %}
+            {% else %}
+                <span>No grade records found for '{{ selected_semester }}'.</span>
+            {% endif %}
+        {% else %}
+            <span>Select a semester to view the best and worst performing classes.</span>
+        {% endif %}
+    </div>
+</body>
+</html>

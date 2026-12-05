@@ -6,7 +6,8 @@
     <title>Admin Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="admin-page">
+    {% include "admin/_sidebar.html" %}
     
     <h1>Admin Dashboard</h1>
     <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
@@ -15,6 +16,16 @@
     <a href="{{ url_for('admin') }}">Back</a>
 
     <h3>Instructor to Section</h3>
+
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p style="color: blue;">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
     
     <!-- Assign -->
     <div>
@@ -23,23 +34,20 @@
     <div id="assign-section" class="toggle-panel">
         <h3>Assign Instructor to Section</h3>
         <form action="{{ url_for('admin_assign_instructor_to_section') }}" method="POST">
-            <label>Teaches ID:</label>
-                <input type="text" name="teaches_id" required><br>
-
-            <label>Instructor ID:</label>
-                <input type="text" name="instructor_id" required><br>
+            <label>Teaches ID (Instructor ID):</label>
+                <input type="text" name="teaches_id" maxlength="10" required><br>
 
             <label>Course ID:</label>
-                <input type="text" name="course_id" required><br>
+                <input type="text" name="course_id" maxlength="10" required><br>
 
             <label>Section Number:</label>
-                <input type="text" name="sec_number" required><br>
+                <input type="text" name="sec_number" maxlength="10" required><br>
 
             <label>Semester:</label>
-                <input type="text" name="semester" required><br>
+                <input type="text" name="semester" maxlength="6" required><br>
 
             <label>Year:</label>
-                <input type="number" name="year" required><br>
+                <input type="number" name="year" min="1900" max="9999" required><br>
 
             <button type="submit">Assign</button>
         </form>
@@ -49,35 +57,77 @@
     <div>
         <button type="button" class="toggle-btn" onclick="toggleSection('modify-section')">Modify</button>
     </div>
-    <div id="modify-section" class="toggle-panel">
+    <div id="modify-section" class="toggle-panel"
+        {% if teach %}style="display: block;"{% endif %}>
         <h3>Modify Instructor to Section</h3>
         <form action="{{ url_for('admin_modify_instructor_to_section') }}" method="POST">
-            <label>Teaches ID:</label>
-                <input type="text" name="teaches_id" value="{{ teaches.teaches_id if teaches else '' }}" required><br>
+            <label>Teaches ID (Instructor ID):</label>
+                <input type="text"
+                       name="teaches_id"
+                       value="{{ teach.teaches_id if teach else '' }}"
+                       maxlength="10"
+                       {% if teach %}readonly{% endif %}
+                       required><br>
 
-            <button type="submit" formmethod="GET" formnovalidate>Load</button>
+            <label>Course ID:</label>
+                <input type="text"
+                       name="course_id"
+                       value="{{ teach.course_id if teach else '' }}"
+                       maxlength="10"
+                       {% if teach %}readonly{% endif %}
+                       required><br>
 
-            {% if teaches %}
-                <label>Instructor ID:</label>
-                    <input type="text" name="instructor_id" value="{{ teaches.instructor_id }}" required><br>
+            <label>Section Number:</label>
+                <input type="text"
+                       name="sec_number"
+                       value="{{ teach.sec_number if teach else '' }}"
+                       maxlength="10"
+                       {% if teach %}readonly{% endif %}
+                       required><br>
 
-                <label>Course ID:</label>
-                    <input type="text" name="course_id" value="{{ teaches.course_id }}" required><br>
+            <label>Semester:</label>
+                <input type="text"
+                       name="semester"
+                       value="{{ teach.semester if teach else '' }}"
+                       maxlength="6"
+                       {% if teach %}readonly{% endif %}
+                       required><br>
 
-                <label>Section Number:</label>
-                    <input type="text" name="sec_number" value="{{ teaches.sec_number }}" required><br>
+            <label>Year:</label>
+                <input type="number"
+                       name="year"
+                       value="{{ teach.year if teach else '' }}"
+                       min="1900"
+                       max="9999"
+                       {% if teach %}readonly{% endif %}
+                       required><br>
 
-                <label>Semester:</label>
-                    <input type="text" name="semester" value="{{ teaches.semester }}" required><br>
+            {% if not teach %}
+                <button type="submit" formmethod="GET">Load</button>
+            {% endif %}
+            {% if teach %}
+                <hr>
+                <label>New Teaches ID (Instructor ID):</label>
+                    <input type="text" name="teaches_id_update" value="{{ teach.teaches_id or '' }}" maxlength="10" required><br>
 
-                <label>Year:</label>
-                    <input type="number" name="year" value="{{ teaches.year }}" required><br>
+                <label>New Course ID:</label>
+                    <input type="text" name="course_id_update" value="{{ teach.course_id or '' }}" maxlength="10" required><br>
+
+                <label>New Section Number:</label>
+                    <input type="text" name="sec_number_update" value="{{ teach.sec_number or '' }}" maxlength="10" required><br>
+
+                <label>New Semester:</label>
+                    <input type="text" name="semester_update" value="{{ teach.semester or '' }}" maxlength="6" required><br>
+
+                <label>New Year:</label>
+                    <input type="number" name="year_update" value="{{ teach.year or '' }}" min="1900" max="9999" required><br>
 
                 <button type="submit">Modify</button>
+                <a href="{{ url_for('admin_instructor_to_section') }}">Cancel</a>
             {% endif %}
         </form>
 
-        {% if teaches %}
+        {% if teach %}
             <script>
                 document.getElementById('modify-section').style.display = 'block';
             </script>
@@ -91,12 +141,53 @@
     <div id="remove-section" class="toggle-panel">
         <h3>Remove Instructor to Section</h3>
         <form action="{{ url_for('admin_remove_instructor_to_section') }}" method="POST">
-            <label>Teaches ID:</label>
-                <input type="text" name="teaches_id" required><br>
+            <label>Teaches ID (Instructor ID):</label>
+                <input type="text" name="teaches_id" maxlength="10" required><br>
+
+            <label>Course ID:</label>
+                <input type="text" name="course_id" maxlength="10" required><br>
+
+            <label>Section Number:</label>
+                <input type="text" name="sec_number" maxlength="10" required><br>
+
+            <label>Semester:</label>
+                <input type="text" name="semester" maxlength="6" required><br>
+
+            <label>Year:</label>
+                <input type="number" name="year" min="1900" max="9999" required><br>
 
             <button type="submit" onclick="return confirm('Remove this assignment?');">Remove</button>
         </form>
     </div>
+
+    <!-- All Teaches -->
+    <h3>Teaches</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Teaches ID</th>
+                <th>Course ID</th>
+                <th>Section</th>
+                <th>Semester</th>
+                <th>Year</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in teaches %}
+                <tr>
+                    <td>{{ row.teaches_id }}</td>
+                    <td>{{ row.course_id }}</td>
+                    <td>{{ row.sec_number }}</td>
+                    <td>{{ row.semester }}</td>
+                    <td>{{ row.year }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_modify_instructor_to_section', teaches_id=row.teaches_id, course_id=row.course_id, sec_number=row.sec_number, semester=row.semester, year=row.year) }}">Edit</a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 
 
     <!--Script for toggle-->

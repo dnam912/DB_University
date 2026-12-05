@@ -6,7 +6,8 @@
     <title>Admin Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="admin-page">
+    {% include "admin/_sidebar.html" %}
     
     <h1>Admin Dashboard</h1>
     <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
@@ -17,6 +18,15 @@
     <h3>CRUD Instructor</h3>
 
 
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p style="color: blue;">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    
     <!-- Create -->
     <div>
         <button type="button" class="toggle-btn" onclick="toggleSection('create-section')">Create Instructor</button>
@@ -40,14 +50,16 @@
             <label>Email:</label>
             <input type="email" name="email" maxlength="30" required><br>
 
-            <label>Department ID:</label>
-            <input type="text" name="dept_id" maxlength="20" required><br>
+            <label>Department:</label>
+            <select name="dept_id" required>
+                <option value="" disabled selected>-- Select Department --</option>
+                {% for dept in departments %}
+                    <option value="{{ dept.dept_id }}">{{ dept.dept_name }}</option>
+                {% endfor %}
+            </select><br>
 
             <label>Salary:</label>
             <input type="number" step="0.01" name="salary" min="0" required><br>
-
-            <label>User ID:</label>
-            <input type="text" name="user_id" maxlength="10"><br>
 
             <button type="submit">Create</button>
         </form>
@@ -75,7 +87,14 @@
                 <p><strong>Instructor ID:</strong> {{ instructor.instructor_id }}</p>
                 <p><strong>Name:</strong> {{ instructor.first_name }} {{ instructor.middle_name or '' }} {{ instructor.last_name }}</p>
                 <p><strong>Email:</strong> {{ instructor.email }}</p>
-                <p><strong>Department ID:</strong> {{ instructor.dept_id }}</p>
+                <!--<p><strong>Department ID:</strong> {{ instructor.dept_id }}</p>-->
+                <p><strong>Department:</strong>
+                    {% for dept in departments %}
+                        {% if dept.dept_id == instructor.dept_id %}
+                            {{ dept.dept_name }}
+                        {% endif %}
+                    {% endfor %}
+                </p>
                 <p><strong>Salary:</strong> {{ instructor.salary }}</p>
                 <p><strong>User ID:</strong> {{ instructor.user_id or '' }}</p>
                 <a href="{{ url_for('admin_read_all_instructors') }}">Close</a>
@@ -114,8 +133,15 @@
                 <label>Email:</label>
                 <input type="email" name="email" value="{{ instructor.email }}" maxlength="30" required><br>
 
-                <label>Department ID:</label>
-                <input type="text" name="dept_id" value="{{ instructor.dept_id }}" maxlength="20" required><br>
+                <label>Department:</label>
+                <select name="dept_id" required>
+                    {% for dept in departments %}
+                        <option value="{{ dept.dept_id }}"
+                            {% if instructor and instructor.dept_id == dept.dept_id %}selected{% endif %}>
+                                {{ dept.dept_name }}
+                        </option>
+                    {% endfor %}
+                </select><br>
 
                 <label>Salary:</label>
                 <input type="number" step="0.01" name="salary" value="{{ instructor.salary }}" min="0" required><br>
@@ -151,7 +177,7 @@
                 <th>Middle Name</th>
                 <th>Last Name</th>
                 <th>Email</th>
-                <th>Dept ID</th>
+                <th>Dept</th>
                 <th>Salary</th>
                 <th>User ID</th>
                 <th>Actions</th>
@@ -165,7 +191,14 @@
                     <td>{{ instructor.middle_name or '' }}</td>
                     <td>{{ instructor.last_name }}</td>
                     <td>{{ instructor.email }}</td>
-                    <td>{{ instructor.dept_id }}</td>
+                    <!--<td>{{ instructor.dept_id }}</td>-->
+                    <td>
+                        {% for dept in departments %}
+                            {% if dept.dept_id == instructor.dept_id %}
+                                {{ dept.dept_name }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
                     <td>{{ instructor.salary }}</td>
                     <td>{{ instructor.user_id or '' }}</td>
                     <td>
