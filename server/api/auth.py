@@ -1,5 +1,6 @@
 from flask import render_template, redirect, url_for, request, session
 from db.connection import get_db_connection
+from werkzeug.security import generate_password_hash, check_password_hash
 from db.queries import (
     ROLE_SELECT_QUERIES,
     ROLE_UPDATE_QUERIES,
@@ -77,7 +78,8 @@ def signup():
                 return render_template("signup.html",
                                        error="Username or ID already exists")
 
-            cursor.execute(INSERT_USER_QUERY, (user_id, username, password, matched_role))
+            hashed_password = generate_password_hash(password)
+            cursor.execute(INSERT_USER_QUERY, (user_id, username, hashed_password, matched_role))
             cursor.execute(ROLE_UPDATE_QUERIES[matched_role], (user_id, email))
 
         db.commit()
@@ -108,10 +110,26 @@ def login():
     db = get_db_connection()
     try:
         with db.cursor() as cursor:
-            cursor.execute(LOGIN_USER_QUERY, (username, password))
+            cursor.execute(LOGIN_USER_QUERY, (username,))
             user = cursor.fetchone()
 
             if not user:
+                return render_template("login.html",
+                                       error="Invalid username or password")
+
+            stored_password = user["password"] or ""
+            if stored_password.startswith(("scrypt:", "pbkdf2:")):
+                password_valid = check_password_hash(stored_password, password)
+            else:
+                password_valid = stored_password == password
+                if password_valid:
+                    cursor.execute(
+                        "UPDATE `user` SET `password` = %s WHERE `user_id` = %s",
+                        (generate_password_hash(password), user["user_id"]),
+                    )
+                    db.commit()
+
+            if not password_valid:
                 return render_template("login.html",
                                        error="Invalid username or password")
 

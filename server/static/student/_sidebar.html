@@ -6,6 +6,9 @@
 >
     Hide navigation
 </button>
+{% if request.endpoint != "student" %}
+    <a class="page-back-link" href="{{ url_for('student') }}">Back</a>
+{% endif %}
 <nav id="student-sidebar" class="student-sidebar" aria-label="Student navigation">
     <h2>Student</h2>
     <a href="{{ url_for('student') }}">Dashboard</a>
@@ -16,7 +19,6 @@
     <a href="{{ url_for('check_section_information') }}">Check Section Information</a>
     <a href="{{ url_for('check_advisor_information') }}">Check Advisor Information</a>
     <a href="{{ url_for('modify_information') }}">Modify Information</a>
-    <a href="{{ url_for('logout') }}">Logout</a>
 </nav>
 <script>
     const studentSidebarToggle = document.querySelector(".student-sidebar-toggle");

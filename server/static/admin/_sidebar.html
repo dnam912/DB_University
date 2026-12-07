@@ -1,0 +1,34 @@
+<button
+    type="button"
+    class="admin-sidebar-toggle"
+    aria-controls="admin-sidebar"
+    aria-expanded="true"
+>
+    Hide navigation
+</button>
+{% if request.endpoint != "admin" %}
+    <a class="page-back-link" href="{{ url_for('admin') }}">Back</a>
+{% endif %}
+<nav id="admin-sidebar" class="admin-sidebar" aria-label="Admin navigation">
+    <h2>Admin</h2>
+    <a href="{{ url_for('admin') }}">Dashboard</a>
+    <a href="{{ url_for('admin_read_all_instructors') }}">CRUD Instructor</a>
+    <a href="{{ url_for('admin_read_all_students') }}">CRUD Student</a>
+    <a href="{{ url_for('admin_read_all_courses') }}">CRUD Course</a>
+    <a href="{{ url_for('admin_read_all_departments') }}">CRUD Department</a>
+    <a href="{{ url_for('admin_read_all_classrooms') }}">CRUD Classroom</a>
+    <a href="{{ url_for('admin_read_all_sections') }}">CRUD Section</a>
+    <a href="{{ url_for('admin_read_all_time_slots') }}">CRUD Timeslot</a>
+    <a href="{{ url_for('admin_instructor_to_section') }}">Instructor to Section</a>
+    <a href="{{ url_for('admin_modify_personal_information') }}">Modify Personal Info</a>
+</nav>
+<script>
+    const adminSidebarToggle = document.querySelector(".admin-sidebar-toggle");
+    const adminPage = document.querySelector(".admin-page");
+
+    adminSidebarToggle.addEventListener("click", () => {
+        const isHidden = adminPage.classList.toggle("sidebar-hidden");
+        adminSidebarToggle.setAttribute("aria-expanded", String(!isHidden));
+        adminSidebarToggle.textContent = isHidden ? "Show navigation" : "Hide navigation";
+    });
+</script>

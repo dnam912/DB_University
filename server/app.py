@@ -233,6 +233,15 @@ def submit_grades_roster():
     cursor = conn.cursor(pymysql.cursors.DictCursor)
     roster = []
 
+    cursor.execute("select instructor_id from instructor where user_id = %s", (session["user_id"]))
+    instructor = cursor.fetchone()
+    cursor.execute("select * from teaches where teaches_id = %s and course_id = %s and sec_number = %s and semester = %s and year = %s", (instructor["instructor_id"], courseid, sec_num, semester, year))
+    teaches = cursor.fetchone()
+    if teaches is None:
+        cursor.close()
+        conn.close()
+        return render_template("instructor/submitGrades.html", error="You are not teaching this section.")
+
     try:
         cursor.callproc("instructor_check_section_roster", [courseid, sec_num, semester, year])
         roster = [
@@ -292,6 +301,16 @@ def change_grades_roster():
     conn = get_db_connection()
     cursor = conn.cursor(pymysql.cursors.DictCursor)
     roster = []
+
+    cursor.execute("select instructor_id from instructor where user_id = %s", (session["user_id"]))
+    instructor = cursor.fetchone()
+    cursor.execute("select * from teaches where teaches_id = %s and course_id = %s and sec_number = %s and semester = %s and year = %s", (instructor["instructor_id"], courseid, sec_num, semester, year))
+    teaches = cursor.fetchone()
+    if teaches is None:
+        cursor.close()
+        conn.close()
+        return render_template("instructor/submitGrades.html", error="You are not teaching this section.")
+
 
     try:
         cursor.callproc("instructor_check_section_roster", [courseid, sec_num, semester, year])

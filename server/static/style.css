@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&display=swap");
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -5,7 +7,7 @@
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: "Source Sans Pro", Arial, sans-serif;
     color: #222222;
     display: flex;
     flex-direction: column;
@@ -47,19 +49,53 @@ button {
     cursor: pointer;
 }
 
+body > a[href="/logout"] {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 3;
+    padding: 10px 14px;
+    border-radius: 4px;
+    background-color: #1e3a8a;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+body > .page-back-link {
+    position: fixed;
+    top: 58px;
+    right: 12px;
+    z-index: 3;
+    padding: 10px 14px;
+    border-radius: 4px;
+    background-color: #1e3a8a;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+body > a[href="/logout"]:hover,
+body > a[href="/logout"]:focus-visible,
+body > .page-back-link:hover,
+body > .page-back-link:focus-visible {
+    background-color: #172554;
+}
+
 .instructor-page,
-.student-page {
+.student-page,
+.admin-page {
     padding-left: 250px;
     padding-right: 20px;
 }
 
 .instructor-page.sidebar-hidden,
-.student-page.sidebar-hidden {
+.student-page.sidebar-hidden,
+.admin-page.sidebar-hidden {
     padding-left: 20px;
 }
 
 .instructor-sidebar-toggle,
-.student-sidebar-toggle {
+.student-sidebar-toggle,
+.admin-sidebar-toggle {
     position: fixed;
     top: 12px;
     left: 240px;
@@ -67,12 +103,14 @@ button {
 }
 
 .sidebar-hidden .instructor-sidebar-toggle,
-.sidebar-hidden .student-sidebar-toggle {
+.sidebar-hidden .student-sidebar-toggle,
+.sidebar-hidden .admin-sidebar-toggle {
     left: 12px;
 }
 
 .instructor-sidebar,
-.student-sidebar {
+.student-sidebar,
+.admin-sidebar {
     position: fixed;
     inset: 0 auto 0 0;
     display: flex;
@@ -86,21 +124,24 @@ button {
 }
 
 .sidebar-hidden .instructor-sidebar,
-.sidebar-hidden .student-sidebar {
+.sidebar-hidden .student-sidebar,
+.sidebar-hidden .admin-sidebar {
     transform: translateX(-100%);
     visibility: hidden;
     pointer-events: none;
 }
 
 .instructor-sidebar h2,
-.student-sidebar h2 {
+.student-sidebar h2,
+.admin-sidebar h2 {
     margin: 0 0 12px;
     color: #ffffff;
     font-size: 20px;
 }
 
 .instructor-sidebar a,
-.student-sidebar a {
+.student-sidebar a,
+.admin-sidebar a {
     display: block;
     padding: 9px 10px;
     border-radius: 4px;
@@ -111,23 +152,28 @@ button {
 .instructor-sidebar a:hover,
 .instructor-sidebar a:focus-visible,
 .student-sidebar a:hover,
-.student-sidebar a:focus-visible {
+.student-sidebar a:focus-visible,
+.admin-sidebar a:hover,
+.admin-sidebar a:focus-visible {
     background-color: #1e3a8a;
 }
 
 @media (max-width: 700px) {
     .instructor-page,
-    .student-page {
+    .student-page,
+    .admin-page {
         padding: 0 16px 16px;
     }
 
     .instructor-page.sidebar-hidden,
-    .student-page.sidebar-hidden {
+    .student-page.sidebar-hidden,
+    .admin-page.sidebar-hidden {
         padding-left: 16px;
     }
 
     .instructor-sidebar,
-    .student-sidebar {
+    .student-sidebar,
+    .admin-sidebar {
         position: static;
         flex-direction: row;
         flex-wrap: wrap;
@@ -139,28 +185,34 @@ button {
 
     .instructor-sidebar-toggle,
     .student-sidebar-toggle,
+    .admin-sidebar-toggle,
     .sidebar-hidden .instructor-sidebar-toggle,
-    .sidebar-hidden .student-sidebar-toggle {
+    .sidebar-hidden .student-sidebar-toggle,
+    .sidebar-hidden .admin-sidebar-toggle {
         position: static;
         align-self: flex-start;
         margin: 8px 0;
     }
 
     .sidebar-hidden .instructor-sidebar,
-    .sidebar-hidden .student-sidebar {
+    .sidebar-hidden .student-sidebar,
+    .sidebar-hidden .admin-sidebar {
         display: none;
         transform: none;
     }
 
     .instructor-sidebar h2,
-    .student-sidebar h2 {
+    .student-sidebar h2,
+    .admin-sidebar h2 {
         width: 100%;
     }
 
     .instructor-sidebar a,
-    .student-sidebar a {
+    .student-sidebar a,
+    .admin-sidebar a {
         flex: 1 1 165px;
     }
+}
 /* Toggle Panels */
 .toggle-btn {
     width: 100%;
