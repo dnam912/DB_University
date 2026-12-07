@@ -38,6 +38,10 @@
         <button type="submit">Submit</button>
     </form>
 
+    {% if error is defined %}
+        <p>{{ error }}</p>
+    {% endif %}
+
     <!-- Display roster -->
     <form action="{{ url_for('submit_grades_submit') }}" method="post">
     {% if roster is defined %}
