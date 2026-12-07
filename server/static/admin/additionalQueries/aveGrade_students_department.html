@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-page">
+    {% include "admin/_sidebar.html" %}
+
+    <h1>Admin Dashboard</h1>
+    <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
+    <p>Username: {{ session["username"] }}</p>  <!-- {{ username }}-->
+    <a href="/logout">Logout</a>
+    <a href="{{ url_for('admin') }}">Back</a>
+     
+    <h3>Give Avg Grade</h3>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+                {% for message in messages %}
+                    <p style="color: blue;">{{ message }}</p>
+                {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Average Grade of All Students by Department -->
+    <h3>Average Grade of Students by Department</h3>
+    <form action="{{ url_for('admin_give_avg_grade_by_dept') }}" method="GET">
+
+        <label for="dept_id">Department:</label>
+        <select name="dept_id" id="dept_id" required>
+            <option value="" disabled selected>-- Select Department --</option>
+                {% for dept in departments %}
+                    <option value="{{ dept.dept_id }}"
+                        {% if selected_dept_id == dept.dept_id %}selected{% endif %}>
+                        {{ dept.dept_name }}
+                    </option>
+                {% endfor %}
+        </select>
+
+        <button type="submit">Show Average Grade</button>
+    </form>
+
+    <!-- Grade -->
+    <div style="margin: 20px 0; padding: 12px; border: 1px solid #ccc; width: fit-content;">
+        {% if selected_dept_id %}
+            {% if grade and grade.avg_grade is not none %}
+                <strong>Department ID:</strong> {{ grade.dept_id }}<br>
+                <strong>Average Grade (GPA):</strong> {{ "%.2f"|format(grade.avg_grade) }}
+            {% else %}
+                <span>No grade records found for department '{{ selected_dept_id }}'.</span>
+            {% endif %}
+        {% else %}
+            <span>Select a department to view the average grade.</span>
+        {% endif %}
+    </div>
+</body>
+</html>

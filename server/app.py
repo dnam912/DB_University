@@ -1,11 +1,15 @@
 from flask import Flask, render_template, session, request
 import pymysql
 from db.config import configure
-from api.auth import init_auth, signup, login, logout
 from db.connection import get_db_connection
 from api import auth    # Initialize signup / login / logout
-from api import proc_admin
+from api import proc_admin, proc_additionalQueries
 
+
+
+# ===== ===== ===== ===== =====
+# CONFIGURATION
+# ===== ===== ===== ===== =====
 
 # The compiler cannot find a directory of server/templates/index.html
 # without using template_folder="static".
@@ -13,9 +17,9 @@ app = Flask(__name__, static_folder="static", template_folder="static")
 configure(app)
 auth.init_auth(app)
 
-app.add_url_rule("/signup", view_func=auth.signup, methods=["GET", "POST"])
-app.add_url_rule("/login", view_func=auth.login, methods=["GET", "POST"])
-app.add_url_rule("/logout", view_func=auth.logout)
+app.add_url_rule("/signup/", view_func=auth.signup, methods=["GET", "POST"])
+app.add_url_rule("/login/", view_func=auth.login, methods=["GET", "POST"])
+app.add_url_rule("/logout/", view_func=auth.logout)
 
 @app.route("/")
 def index():
@@ -24,12 +28,18 @@ def index():
         name=session.get("name"),
         username=session.get("username"),)
 
+
+
+# ===== ===== ===== ===== =====
+# ENDPOINTS FOR ADMIN
+# ===== ===== ===== ===== =====
+
+# Admin
 @app.route("/admin")
 def admin():
     return render_template("admin/admin.html")
 
-
-# Instructor
+# CRUD Instructor
 @app.route("/admin/instructors")
 def admin_read_all_instructors():
     return proc_admin.read_all_instructors()
@@ -51,7 +61,7 @@ def admin_delete_instructor():
     return proc_admin.delete_instructor()
 
 
-# Student
+# CRUD Student
 @app.route("/admin/students")
 def admin_read_all_students():
     return proc_admin.read_all_students()
@@ -65,15 +75,15 @@ def admin_read_student(student_id):
     return proc_admin.read_student(student_id)
 
 @app.route("/admin/students/update", methods=["GET", "POST"])
-def admin_update_student(student_id):
-    return proc_admin.update_student(student_id)
+def admin_update_student():
+    return proc_admin.update_student()
 
 @app.route("/admin/students/delete", methods=["GET", "POST"])
-def admin_delete_student(student_id):
-    return proc_admin.delete_student(student_id)
+def admin_delete_student():
+    return proc_admin.delete_student()
 
 
-# Course
+# CRUD Course
 @app.route("/admin/courses")
 def admin_read_all_courses():
     return proc_admin.read_all_courses()
@@ -95,7 +105,7 @@ def admin_delete_course():
     return proc_admin.delete_course()
 
 
-# Department
+# CRUD Department
 @app.route("/admin/departments")
 def admin_read_all_departments():
     return proc_admin.read_all_departments()
@@ -117,7 +127,7 @@ def admin_delete_department():
     return proc_admin.delete_department()
 
 
-# Classroom
+# CRUD Classroom
 @app.route("/admin/classrooms")
 def admin_read_all_classrooms():
     return proc_admin.read_all_classrooms()
@@ -139,7 +149,7 @@ def admin_delete_classroom():
     return proc_admin.delete_classroom()
 
 
-# Section
+# CRUD Section
 @app.route("/admin/sections")
 def admin_read_all_sections():
     return proc_admin.read_all_sections()
@@ -161,7 +171,7 @@ def admin_delete_section():
     return proc_admin.delete_section()
 
 
-# Timeslot
+# CRUD Timeslot
 @app.route("/admin/time_slots")
 def admin_read_all_time_slots():
     return proc_admin.read_all_time_slots()
@@ -183,10 +193,11 @@ def admin_delete_time_slot():
     return proc_admin.delete_time_slot()
 
 
-# Instructor to Section
+# Teaches - Instructor to Section
 @app.route("/admin/instructorToSection")
 def admin_instructor_to_section():
-    return render_template("admin/instructorToSection.html")
+    # return render_template("admin/instructorToSection.html")
+    return proc_admin.read_all_instructorToSection()
 
 @app.route("/admin/instructorToSection/assign", methods=["POST"])
 def admin_assign_instructor_to_section():
@@ -196,28 +207,49 @@ def admin_assign_instructor_to_section():
 def admin_modify_instructor_to_section():
     return proc_admin.modify_instructorToSection()
 
-@app.route("/admin/instructorToSection/remove", methods=["GET"])
+@app.route("/admin/instructorToSection/remove", methods=["GET", "POST"])
 def admin_remove_instructor_to_section():
     return proc_admin.remove_instructorToSection()
 
 
-# Admin - modify personal info
+# Admin - Modify Personal Info
 @app.route("/admin/modifyPersonalInfo", methods=["GET", "POST"])
 def admin_modify_personal_information():
     return proc_admin.modifyPersonalInformation()
 
 
+# Additional Queries
+@app.route("/admin/additionalQueries/aveGrade_students_department", methods=["GET", "POST"])
+def admin_give_avg_grade_by_dept():
+    return proc_additionalQueries.give_avgGrade_students_by_dept()
 
+@app.route("/admin/additionalQueries/aveGrade_class_semesters", methods=["GET", "POST"])
+def admin_give_avg_grade_class_semesters():
+    return proc_additionalQueries.give_avgGrade_class_semesters()
+
+@app.route("/admin/additionalQueries/best_worst_classes_semester", methods=["GET", "POST"])
+def admin_show_best_worst_classes_semester():
+    return proc_additionalQueries.show_best_worst_classes_semester()
+
+@app.route("/admin/additionalQueries/totalNum_students_department", methods=["GET", "POST"])
+def admin_show_total_students_by_dept():
+    return proc_additionalQueries.show_total_students_by_dept()
+
+@app.route("/admin/additionalQueries/totalNum_students_currentlyEnrolled", methods=["GET", "POST"])
+def admin_show_current_students_by_dept():
+    return proc_additionalQueries.show_current_students_by_dept()
+
+
+
+# ===== ===== ===== ===== =====
+# ENDPOINTS FOR INSTRUCTOR
+# ===== ===== ===== ===== =====
+
+# Instructor
 @app.route("/instructor")
 def instructor():
     return render_template("instructor/instructor.html")
 
-
-@app.route("/student")
-def student():
-    return render_template("student/student.html")
-
-# Instructor
 @app.route("/instructor/submitGrades")
 def submit_grades():
     return render_template("instructor/submitGrades.html")
@@ -625,7 +657,16 @@ def modify_personal_information_data():
     return render_template("instructor/modifyPersonalInformation.html", success=True, instructor=instructor)
 
 
-#student
+
+# ===== ===== ===== ===== =====
+# ENDPOINTS FOR STUDENT
+# ===== ===== ===== ===== =====
+
+# Student
+@app.route("/student")
+def student():
+    return render_template("student/student.html")
+
 @app.route("/student/registerForClass")
 def register_for_class():
     return render_template("student/registerForClass.html")
@@ -827,6 +868,14 @@ def modify_information_data():
 
     return render_template("student/modifyInformation.html", success=True, student=student)
 
+
+
+
+
+
+# ===== ===== ===== ===== =====
+# MAIN FUNCTION
+# ===== ===== ===== ===== =====
 if __name__ == "__main__":
     app.run(debug=True)
 

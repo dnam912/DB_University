@@ -16,6 +16,16 @@
     
     <h3>CRUD Department</h3>
 
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p style="color: blue;">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+
     <!-- Create -->
     <div>
         <button type="button" class="toggle-btn" onclick="toggleSection('create-section')">Create Department</button>

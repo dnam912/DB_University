@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-page">
+    {% include "admin/_sidebar.html" %}
+
+    <h1>Admin Dashboard</h1>
+    <h2>{{ session["name"] }}'s Page</h2>
+    <p>Username: {{ session["username"] }}</p>
+    <a href="/logout">Logout</a>
+    <a href="{{ url_for('admin') }}">Back</a>
+
+    <h3>Currently Enrolled Students by Department</h3>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p style="color: blue;">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- Total Number of Students Currently Enrolled by Department -->
+    <form action="{{ url_for('admin_show_current_students_by_dept') }}" method="GET">
+
+        <label for="dept_id">Department:</label>
+        <select name="dept_id" id="dept_id" required>
+            <option value="" disabled {% if not selected_dept_id %}selected{% endif %}>-- Select Department --</option>
+            {% for dept in departments %}
+                <option value="{{ dept.dept_id }}"
+                    {% if selected_dept_id == dept.dept_id %}selected{% endif %}>
+                    {{ dept.dept_name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Show Current Students</button>
+    </form>
+
+    <!-- Result -->
+    <div style="margin: 20px 0; padding: 12px; border: 1px solid #ccc; width: fit-content;">
+        {% if selected_dept_id %}
+            {% if result %}
+                <strong>Department:</strong> {{ result.dept_id }} - {{ result.dept_name }}<br>
+                <strong>Currently Enrolled Students:</strong> {{ result.current_students }}
+            {% else %}
+                <strong>Department ID:</strong> {{ selected_dept_id }}<br>
+                <strong>Currently Enrolled Students:</strong> 0
+            {% endif %}
+        {% else %}
+            <span>Select a department to view the number of currently enrolled students.</span>
+        {% endif %}
+    </div>
+</body>
+</html>

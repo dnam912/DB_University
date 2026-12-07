@@ -87,12 +87,14 @@ body > .page-back-link:focus-visible {
     padding-right: 20px;
 }
 
+.admin-page.sidebar-hidden,
 .instructor-page.sidebar-hidden,
 .student-page.sidebar-hidden,
 .admin-page.sidebar-hidden {
     padding-left: 20px;
 }
 
+.admin-sidebar-toggle,
 .instructor-sidebar-toggle,
 .student-sidebar-toggle,
 .admin-sidebar-toggle {
@@ -102,12 +104,14 @@ body > .page-back-link:focus-visible {
     z-index: 2;
 }
 
+.sidebar-hidden .admin-page.sidebar-toggle,
 .sidebar-hidden .instructor-sidebar-toggle,
 .sidebar-hidden .student-sidebar-toggle,
 .sidebar-hidden .admin-sidebar-toggle {
     left: 12px;
 }
 
+.admin-sidebar,
 .instructor-sidebar,
 .student-sidebar,
 .admin-sidebar {
@@ -123,6 +127,7 @@ body > .page-back-link:focus-visible {
     transition: transform 180ms ease;
 }
 
+.sidebar-hidden .admin-sidebar,
 .sidebar-hidden .instructor-sidebar,
 .sidebar-hidden .student-sidebar,
 .sidebar-hidden .admin-sidebar {
@@ -131,6 +136,7 @@ body > .page-back-link:focus-visible {
     pointer-events: none;
 }
 
+.admin-sidebar h2,
 .instructor-sidebar h2,
 .student-sidebar h2,
 .admin-sidebar h2 {
@@ -139,6 +145,7 @@ body > .page-back-link:focus-visible {
     font-size: 20px;
 }
 
+.admin-sidebar a,
 .instructor-sidebar a,
 .student-sidebar a,
 .admin-sidebar a {
@@ -149,6 +156,8 @@ body > .page-back-link:focus-visible {
     text-decoration: none;
 }
 
+.admin-sidebar a:hover,
+.admin-sidebar a:focus-visible,
 .instructor-sidebar a:hover,
 .instructor-sidebar a:focus-visible,
 .student-sidebar a:hover,
@@ -159,18 +168,21 @@ body > .page-back-link:focus-visible {
 }
 
 @media (max-width: 700px) {
+    .admin-page,
     .instructor-page,
     .student-page,
     .admin-page {
         padding: 0 16px 16px;
     }
 
+    .admin-page.sidebar-hidden,
     .instructor-page.sidebar-hidden,
     .student-page.sidebar-hidden,
     .admin-page.sidebar-hidden {
         padding-left: 16px;
     }
 
+    .admin-sidebar,
     .instructor-sidebar,
     .student-sidebar,
     .admin-sidebar {
@@ -183,6 +195,7 @@ body > .page-back-link:focus-visible {
         transition: none;
     }
 
+    .admin-sidebar-toggle,
     .instructor-sidebar-toggle,
     .student-sidebar-toggle,
     .admin-sidebar-toggle,
@@ -194,6 +207,7 @@ body > .page-back-link:focus-visible {
         margin: 8px 0;
     }
 
+    .sidebar-hidden .admin-sidebar,
     .sidebar-hidden .instructor-sidebar,
     .sidebar-hidden .student-sidebar,
     .sidebar-hidden .admin-sidebar {
@@ -201,12 +215,14 @@ body > .page-back-link:focus-visible {
         transform: none;
     }
 
+    .admin-sidebar h2,
     .instructor-sidebar h2,
     .student-sidebar h2,
     .admin-sidebar h2 {
         width: 100%;
     }
 
+    .admin-sidebar a,
     .instructor-sidebar a,
     .student-sidebar a,
     .admin-sidebar a {
@@ -222,18 +238,4 @@ body > .page-back-link:focus-visible {
     border-bottom: 1px solid #ccc;
     padding: 15px 0;
     margin-bottom: 15px;
-}
-.toggle-panel h3 {
-    text-align: center;
-}
-
-/* Table */
-table {
-    width: 80%;
-    border-collapse: collapse;
-}
-
-th, td {
-    padding: 8px;
-    text-align: center;
 }

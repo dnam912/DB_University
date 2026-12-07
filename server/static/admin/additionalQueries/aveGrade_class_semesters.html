@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-page">
+    {% include "admin/_sidebar.html" %}
+
+    <h1>Admin Dashboard</h1>
+    <h2>{{ session["name"] }}'s Page</h2>
+    <p>Username: {{ session["username"] }}</p>
+    <a href="/logout">Logout</a>
+    <a href="{{ url_for('admin') }}">Back</a>
+
+    <h3>Give Avg Grade</h3>
+
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p style="color: blue;">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- Average Grade of a Class Across Semesters -->
+    <h3>Average Grade of a Class Across Semesters</h3>
+    <form action="{{ url_for('admin_give_avg_grade_class_semesters') }}" method="GET">
+
+        <label for="course_id">Course:</label>
+        <select name="course_id" id="course_id" required>
+            <option value="" disabled {% if not selected_course_id %}selected{% endif %}>-- Select Course --</option>
+            {% for course in courses %}
+                <option value="{{ course.course_id }}"
+                    {% if selected_course_id == course.course_id %}selected{% endif %}>
+                    {{ course.course_id }} - {{ course.title }}
+                </option>
+            {% endfor %}
+        </select><br>
+
+        <label for="from_semester">From Semester & Year:</label>
+        <select name="from_semester" id="from_semester" required>
+            <option value="" disabled {% if not from_semester %}selected{% endif %}>-- Select --</option>
+            {% for row in semesters %}
+                {% set sem_val = row.semester ~ ' ' ~ row.year %}
+                <option value="{{ sem_val }}"
+                    {% if from_semester == sem_val %}selected{% endif %}>
+                    {{ sem_val }}
+                </option>
+            {% endfor %}
+        </select><br>
+
+        <label for="to_semester">To Semester & Year:</label>
+        <select name="to_semester" id="to_semester" required>
+            <option value="" disabled {% if not to_semester %}selected{% endif %}>-- Select --</option>
+            {% for row in semesters %}
+                {% set sem_val = row.semester ~ ' ' ~ row.year %}
+                <option value="{{ sem_val }}"
+                    {% if to_semester == sem_val %}selected{% endif %}>
+                    {{ sem_val }}
+                </option>
+            {% endfor %}
+        </select><br>
+
+        <button type="submit">Show Average Grade</button>
+    </form>
+
+    <!-- Grade -->
+    <div style="margin: 20px 0; padding: 12px; border: 1px solid #ccc; width: fit-content;">
+        {% if selected_course_id and from_semester and to_semester %}
+            {% if grade and grade.avg_grade is not none %}
+                <strong>Course:</strong> {{ grade.course_id }} ({{ grade.title }})<br>
+                <strong>Range:</strong> {{ from_semester }} ~ {{ to_semester }}<br>
+                <strong>Average Grade (GPA):</strong> {{ "%.2f"|format(grade.avg_grade) }}
+            {% else %}
+                <span>No grade records found for '{{ selected_course_id }}' in {{ from_semester }} ~ {{ to_semester }}.</span>
+            {% endif %}
+        {% else %}
+            <span>Select a course and semester range to view the average grade.</span>
+        {% endif %}
+    </div>
+</body>
+</html>

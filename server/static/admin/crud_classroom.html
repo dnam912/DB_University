@@ -3,19 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Instructor Dashboard</title>
+    <title>Admin Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body class="admin-page">
     {% include "admin/_sidebar.html" %}
     
-    <h1>Instructor Dashboard</h1>
+    <h1>Admin Dashboard</h1>
     <h2>{{ session["name"] }}'s Page</h2>       <!-- {{ name }} -->
     <p>Username: {{ session["username"] }}</p>  <!-- {{ username }}-->
     <a href="/logout">Logout</a>
 
     <h3>CRUD Classroom</h3>
 
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p style="color: blue;">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    
     <!-- Create -->
     <div>
         <button type="button" class="toggle-btn" onclick="toggleSection('create-section')">Create Classroom</button>

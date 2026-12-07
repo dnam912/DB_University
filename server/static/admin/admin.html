@@ -51,5 +51,25 @@
         <button type="submit">Modify Personal Info</button>
     </form>
 
+    <form action="{{ url_for('admin_give_avg_grade_by_dept') }}" method="GET">
+        <button type="submit">Give Avg Grade of Students</button>
+    </form>
+    
+    <form action="{{ url_for('admin_give_avg_grade_class_semesters') }}" method="GET">
+        <button type="submit">Give Avg Grade of Class</button>
+    </form>
+
+    <form action="{{ url_for('admin_show_best_worst_classes_semester') }}" method="GET">
+        <button type="submit">Show Performing Classes</button>
+    </form>
+
+    <form action="{{ url_for('admin_show_total_students_by_dept') }}" method="GET">
+        <button type="submit">Show Total Students by Department</button>
+    </form>
+
+    <form action="{{ url_for('admin_show_current_students_by_dept') }}" method="GET">
+        <button type="submit">Show Current Students by Department</button>
+    </form>
+
 </body>
 </html>
