@@ -14,7 +14,13 @@ def give_avgGrade_students_by_dept():
         grade = None
 
         with db.cursor() as cursor:
-            cursor.execute("SELECT * FROM department ORDER BY dept_id")
+            cursor.execute(
+                """
+                SELECT *
+                FROM department
+                ORDER BY dept_id
+                """
+            )
             departments = cursor.fetchall()
 
             if selected_dept_id:
@@ -22,8 +28,8 @@ def give_avgGrade_students_by_dept():
                     cursor.callproc("avg_grade_students_by_department", [selected_dept_id])
                     grade = cursor.fetchone()
 
-                except pymysql.Error as e:
-                    flash(f"Database error: {e.args[1]}")
+                except pymysql.Error:
+                    flash(f"Database constraint error: Invalid input or referenced record.")
 
         return render_template(
             "admin/additionalQueries/aveGrade_students_department.html",
@@ -53,10 +59,23 @@ def give_avgGrade_class_semesters():
         }
 
         with db.cursor() as cursor:
-            cursor.execute("SELECT course_id, title FROM course ORDER BY course_id")
+            cursor.execute(
+                """
+                SELECT course_id, title
+                FROM course
+                ORDER BY course_id
+                """
+            )
             courses = cursor.fetchall()
 
-            cursor.execute("SELECT semester, year FROM section GROUP BY semester, year ORDER BY year")
+            cursor.execute(
+                """
+                SELECT semester, year
+                FROM section
+                GROUP BY semester, year
+                ORDER BY year
+                """
+            )
             semesters = cursor.fetchall()
 
             if selected_course_id and from_semester and to_semester:
@@ -76,8 +95,8 @@ def give_avgGrade_class_semesters():
                     )
                     grade = cursor.fetchone()
 
-                except pymysql.Error as e:
-                    flash(f"Database error: {e.args[1]}")
+                except pymysql.Error:
+                    flash(f"Database constraint error: Invalid input or referenced record.")
 
         return render_template(
             "admin/additionalQueries/aveGrade_class_semesters.html",
@@ -102,20 +121,24 @@ def show_best_worst_classes_semester():
         classes = None
 
         with db.cursor() as cursor:
-            cursor.execute("SELECT semester, year FROM section GROUP BY semester, year ORDER BY year")
+            cursor.execute(
+                """
+                SELECT semester, year
+                FROM section
+                GROUP BY semester, year
+                ORDER BY year
+                """
+            )
             semesters = cursor.fetchall()
 
             if selected_semester:
                 semester, year = selected_semester.split()
                 try:
-                    cursor.callproc(
-                        "best_worst_classes_semester",
-                        [semester, int(year)],
-                    )
+                    cursor.callproc("best_worst_classes_semester", [semester, int(year)],)
                     classes = cursor.fetchall()
 
-                except pymysql.Error as e:
-                    flash(f"Database error: {e.args[1]}")
+                except pymysql.Error:
+                    flash(f"Database constraint error: Invalid input or referenced record.")
 
         return render_template(
             "admin/additionalQueries/best_worst_classes_semester.html",
@@ -145,8 +168,8 @@ def show_total_students_by_dept():
                     cursor.callproc("totalNum_students_by_department", [selected_dept_id])
                     result = cursor.fetchone()
 
-                except pymysql.Error as e:
-                    flash(f"Database error: {e.args[1]}")
+                except pymysql.Error:
+                    flash(f"Database constraint error: Invalid input or referenced record.")
 
         return render_template(
             "admin/additionalQueries/totalNum_students_department.html",
@@ -167,7 +190,13 @@ def show_current_students_by_dept():
         result = None
 
         with db.cursor() as cursor:
-            cursor.execute("SELECT dept_id, dept_name FROM department ORDER BY dept_name")
+            cursor.execute(
+                """
+                SELECT dept_id, dept_name
+                FROM department
+                ORDER BY dept_name
+                """
+            )
             departments = cursor.fetchall()
 
             if selected_dept_id:
@@ -175,8 +204,8 @@ def show_current_students_by_dept():
                     cursor.callproc("totalNum_students_currentlyEnrolled", [selected_dept_id])
                     result = cursor.fetchone()
 
-                except pymysql.Error as e:
-                    flash(f"Database error: {e.args[1]}")
+                except pymysql.Error:
+                    flash(f"Database constraint error: Invalid input or referenced record.")
 
         return render_template(
             "admin/additionalQueries/totalNum_students_currentlyEnrolled.html",

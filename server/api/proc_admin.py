@@ -105,9 +105,9 @@ def create_instructor():
             except pymysql.IntegrityError as e:
                 db.rollback()
                 if e.args[0] == 1062:
-                    flash("Duplicate entry: Instructor ID or Email already exists.")
+                    flash(f"Duplicate entry: Instructor ID or Email already exists.")
                 else:
-                    flash(f"Database constraint error: {e.args[1]}")
+                   flash(f"Database constraint error: Invalid input or referenced record.")
 
             except Exception:
                 db.rollback()
@@ -176,9 +176,9 @@ def update_instructor():
                 except pymysql.IntegrityError as e:
                     db.rollback()
                     if e.args[0] == 1062:
-                        flash("Duplicate entry: Instructor ID or Email already exists.")
+                        flash(f"Duplicate entry: Instructor ID or Email already exists.")
                     else:
-                        flash(f"Database constraint error: {e.args[1]}")
+                       flash(f"Database constraint error: Invalid input or referenced record.")
 
                 except Exception:
                     db.rollback()
@@ -208,8 +208,49 @@ def delete_instructor():
     try:
         with db.cursor() as cursor:
             instructor_id = request.form.get("instructor_id") or request.args.get("instructor_id")
-            if not instructor_id:
+
+            # Validate invalid input
+            cursor.execute(
+                """
+                SELECT *
+                FROM instructor
+                WHERE instructor_id = %s
+                """,
+                (instructor_id,),
+            )
+            if not cursor.fetchone():
+                flash("Invalid Instructor: Instructor ID is missing or does not exist.")
                 return redirect(url_for("admin_read_all_instructors"))
+
+
+            ########## ########## ########## ########## ########## ########## #########
+            # DB Constraint: Prevent deletion if instructor is assigned to teach a class or assigned as an advisor
+            # class
+            cursor.execute(
+                """
+                SELECT *
+                FROM teaches
+                WHERE teaches_id = %s
+                """,
+                (instructor_id,),
+            )
+            if cursor.fetchone():
+                flash(f"Cannot delete instructor: currently assigned to teach a class.")
+                return redirect(url_for("admin_read_all_instructors"))
+
+            # advisor
+            cursor.execute(
+                """
+                SELECT *
+                FROM advisor
+                WHERE i_ID = %s
+                """,
+                (instructor_id,),
+            )
+            if cursor.fetchone():
+                flash("Cannot delete instructor: currently assigned as an advisor to students.")
+                return redirect(url_for("admin_read_all_instructors"))
+            ########## ########## ########## ########## ########## ########## #########
 
             try:
                 cursor.callproc("instructor_delete", [instructor_id])
@@ -320,9 +361,9 @@ def create_student():
             except pymysql.IntegrityError as e:
                 db.rollback()
                 if e.args[0] == 1062:
-                    flash("Duplicate entry: Student ID or Email already exists.")
+                    flash(f"Duplicate entry: Student ID or Email already exists.")
                 else:
-                    flash(f"Database constraint error: {e.args[1]}")
+                   flash(f"Database constraint error: Invalid input or referenced record.")
 
             except Exception:
                 db.rollback()
@@ -395,9 +436,9 @@ def update_student():
                 except pymysql.IntegrityError as e:
                     db.rollback()
                     if e.args[0] == 1062:
-                        flash("Duplicate entry: Student ID or Email already exists.")
+                        flash(f"Duplicate entry: Student ID or Email already exists.")
                     else:
-                        flash(f"Database constraint error: {e.args[1]}")
+                        flash(f"Database constraint error: Invalid input or referenced record.")
 
                 except Exception:
                     db.rollback()
@@ -427,9 +468,36 @@ def delete_student():
     try:
         with db.cursor() as cursor:
             student_id = request.form.get("student_id") or request.args.get("student_id")
-            if not student_id:
+
+            # Validate invalid input
+            cursor.execute(
+                """
+                SELECT *
+                FROM student
+                WHERE student_id = %s
+                """,
+                (student_id,),
+            )
+            if not cursor.fetchone():
+                flash("Invalid Student: Student ID is missing or does not exist.")
                 return redirect(url_for("admin_read_all_students"))
 
+            
+            ########## ########## ########## ########## ########## ########## #########
+            # DB Constraint: Prevent deletion if student is currently enrolled
+            cursor.execute(
+                """
+                SELECT *
+                FROM takes
+                WHERE takes_id = %s AND status = 'enrolled'
+                """,
+                (student_id,),
+            )
+            if cursor.fetchone():
+                flash(f"Cannot delete student: currently enrolled in a class.")
+                return redirect(url_for("admin_read_all_students"))
+            ########## ########## ########## ########## ########## ########## #########
+            
             try:
                 cursor.callproc("student_delete", [student_id])
                 db.commit()
@@ -530,9 +598,9 @@ def create_course():
             except pymysql.IntegrityError as e:
                 db.rollback()
                 if e.args[0] == 1062:
-                    flash("Duplicate entry: Course ID or Title/Department already exists.")
+                    flash(f"Duplicate entry: Course ID or Title/Department already exists.")
                 else:
-                    flash(f"Database constraint error: {e.args[1]}")
+                    flash(f"Database constraint error: Invalid input or referenced record.")
 
             except Exception:
                 db.rollback()
@@ -600,9 +668,9 @@ def update_course():
                 except pymysql.IntegrityError as e:
                     db.rollback()
                     if e.args[0] == 1062:
-                        flash("Duplicate entry: Title and Department combination already exists.")
+                        flash(f"Duplicate entry: Title and Department combination already exists.")
                     else:
-                        flash(f"Database constraint error: {e.args[1]}")
+                        flash(f"Database constraint error: Invalid input or referenced record.")
 
                 except Exception:
                     db.rollback()
@@ -632,8 +700,48 @@ def delete_course():
     try:
         with db.cursor() as cursor:
             course_id = request.form.get("course_id") or request.args.get("course_id")
-            if not course_id:
+
+            # Validate invalid input
+            cursor.execute(
+                """
+                SELECT *
+                FROM course
+                WHERE course_id = %s
+                """,
+                (course_id,),
+            )
+            if not cursor.fetchone():
+                flash("Invalid Course: Course ID is missing or does not exist.")
                 return redirect(url_for("admin_read_all_courses"))
+
+            ########## ########## ########## ########## ########## ########## #########
+            # DB Constraint: Prevent deletion if sections or a prerequisite exist for this course
+            # section
+            cursor.execute(
+                """
+                SELECT *
+                FROM section
+                WHERE course_id = %s
+                """,
+                (course_id,),
+            )
+            if cursor.fetchone():
+                flash("Cannot delete course: sections are currently scheduled for this course.")
+                return redirect(url_for("admin_read_all_courses"))
+
+            # prerequisite
+            cursor.execute(
+                """
+                SELECT *
+                FROM prereq
+                WHERE prereq_id = %s
+                """,
+                (course_id,),
+            )
+            if cursor.fetchone():
+                flash("Cannot delete course: it is linked as a prerequisite.")
+                return redirect(url_for("admin_read_all_courses"))
+            ########## ########## ########## ########## ########## ########## #########
 
             try:
                 cursor.callproc("course_delete", [course_id])
@@ -730,9 +838,9 @@ def create_department():
             except pymysql.IntegrityError as e:
                 db.rollback()
                 if e.args[0] == 1062:
-                    flash("Duplicate entry: Department ID or Building/Department Name already exists.")
+                    flash(f"Duplicate entry: Department ID or Building/Department Name already exists.")
                 else:
-                    flash(f"Database constraint error: {e.args[1]}")
+                    flash(f"Database constraint error: Invalid input or referenced record.")
 
             except Exception:
                 db.rollback()
@@ -797,9 +905,9 @@ def update_department():
                 except pymysql.IntegrityError as e:
                     db.rollback()
                     if e.args[0] == 1062:
-                        flash("Duplicate entry: Building and Department Name combination already exists.")
+                        flash(f"Duplicate entry: Building and Department Name combination already exists.")
                     else:
-                        flash(f"Database constraint error: {e.args[1]}")
+                        flash(f"Database constraint error: Invalid input or referenced record.")
 
                 except Exception:
                     db.rollback()
@@ -826,8 +934,49 @@ def delete_department():
     try:
         with db.cursor() as cursor:
             dept_id = request.form.get("dept_id") or request.args.get("dept_id")
-            if not dept_id:
+
+            # Validate invalid input
+            cursor.execute(
+                """
+                SELECT *
+                FROM department
+                WHERE department_id = %s
+                """,
+                (dept_id,),
+            )
+            if not cursor.fetchone():
+                flash("Invalid Department: Department ID is missing or does not exist.")
                 return redirect(url_for("admin_read_all_departments"))
+
+
+            ########## ########## ########## ########## ########## ########## #########
+            # DB Constraint: Prevent deletion if instructors or students are assigned
+            # instructor
+            cursor.execute(
+                """
+                SELECT *
+                FROM instructor
+                WHERE dept_id = %s
+                """,
+                (dept_id,),
+            )
+            if cursor.fetchone():
+                flash(f"Cannot delete department: instructors are still assigned.")
+                return redirect(url_for("admin_read_all_departments"))
+            
+            # student
+            cursor.execute(
+                """
+                SELECT *
+                FROM student
+                WHERE dept_id = %s
+                """,
+                (dept_id,),
+            )
+            if cursor.fetchone():
+                flash("Cannot delete department: students are still enrolled in.")
+                return redirect(url_for("admin_read_all_departments"))
+            ########## ########## ########## ########## ########## ########## #########
 
             try:
                 cursor.callproc("department_delete", [dept_id])
@@ -936,9 +1085,9 @@ def create_classroom():
             except pymysql.IntegrityError as e:
                 db.rollback()
                 if e.args[0] == 1062:
-                    flash("Duplicate entry: Building and Room Number already exists.")
+                    flash(f"Duplicate entry: Building and Room Number already exists.")
                 else:
-                    flash(f"Database constraint error: {e.args[1]}")
+                    flash(f"Database constraint error: Invalid input or referenced record.")
 
             except Exception:
                 db.rollback()
@@ -1010,9 +1159,9 @@ def update_classroom():
                     db.commit()
 
 
-                except pymysql.IntegrityError as e:
+                except pymysql.IntegrityError:
                     db.rollback()
-                    flash(f"Database constraint error: {e.args[1]}")
+                    flash(f"Database constraint error: Invalid input or referenced record.")
 
                 except Exception:
                     db.rollback()
@@ -1040,9 +1189,42 @@ def delete_classroom():
         with db.cursor() as cursor:
             building = request.form.get("building") or request.args.get("building")
             room_number = request.form.get("room_number") or request.args.get("room_number")
+
+            # Validate invalid input
+            cursor.execute(
+                """
+                SELECT *
+                FROM classroom
+                WHERE building = %s
+                  AND room_number = %s
+                """,
+                (building, room_number),
+            )
+            classroom = cursor.fetchone()
             if not building or not room_number:
+                flash("Invalid Classroom: Building and room number are required.")
+                return redirect(url_for("admin_read_all_classrooms"))
+            elif not classroom:
+                flash(f"Invalid Classroom: Room '{room_number}' does not exist in Building '{building}'.")
                 return redirect(url_for("admin_read_all_classrooms"))
 
+
+            ########## ########## ########## ########## ########## ########## #########
+            # DB Constraint: Prevent deletion if sections are assigned to this classroom
+            cursor.execute(
+                """
+                SELECT *
+                FROM section
+                WHERE building = %s
+                  AND room_number = %s
+                """,
+                (building, room_number),
+            )
+            if cursor.fetchone():
+                flash("Cannot delete classroom: sections are currently scheduled in this room.")
+                return redirect(url_for("admin_read_all_classrooms"))
+            ########## ########## ########## ########## ########## ########## #########
+            
             try:
                 cursor.callproc("classroom_delete", [building, room_number])
                 db.commit()
@@ -1150,11 +1332,11 @@ def create_section():
             except pymysql.IntegrityError as e:
                 db.rollback()
                 if e.args[0] == 1062:
-                    flash("Duplicate entry: Section already exists.")
+                    flash(f"Duplicate entry: Section already exists.")
                 elif e.args[0] == 1452:
-                    flash("Invalid reference: Course ID, Classroom (Building/Room), or Time Slot does not exist.")
+                    flash(f"Invalid reference: Course ID, Classroom (Building/Room), or Time Slot does not exist.")
                 else:
-                    flash(f"Database constraint error: {e.args[1]}")
+                    flash(f"Database constraint error: Invalid input or referenced record.")
 
             except Exception:
                 db.rollback()
@@ -1227,9 +1409,9 @@ def update_section():
                 except pymysql.IntegrityError as e:
                     db.rollback()
                     if e.args[0] == 1452:
-                        flash("Invalid reference: Classroom (Building/Room) or Time Slot does not exist.")
+                        flash(f"Invalid reference: Classroom (Building/Room) or Time Slot does not exist.")
                     else:
-                        flash(f"Database constraint error: {e.args[1]}")
+                        flash(f"Database constraint error: Invalid input or referenced record.")
 
                 except Exception:
                     db.rollback()
@@ -1265,8 +1447,63 @@ def delete_section():
             sec_number = request.form.get("sec_number") or request.args.get("sec_number")
             semester = request.form.get("semester") or request.args.get("semester")
             year = request.form.get("year") or request.args.get("year")
-            if not (course_id and sec_number and semester and year):
+
+            # Validate section
+            if not (course_id and sec_number and semester and year) or not year.isdigit():
+                flash("Invalid Section: Course ID, section number, semester, and valid year are required.")
                 return redirect(url_for("admin_read_all_sections"))
+
+            cursor.execute(
+                """
+                SELECT *
+                FROM section
+                WHERE course_id = %s
+                  AND sec_number = %s
+                  AND semester = %s
+                  AND year = %s
+                """,
+                (course_id, sec_number, semester, int(year)),
+            )
+            if not cursor.fetchone():
+                flash(f"Invalid Section: Section '{course_id}-{sec_number}' ({semester} {year}) does not exist.")
+                return redirect(url_for("admin_read_all_sections"))
+
+            
+            ########## ########## ########## ########## ########## ########## #########
+            # DB Constraint: Prevent deletion if students are enrolled in or an instructor is assigned to this section
+            # student
+            cursor.execute(
+                """
+                SELECT *
+                FROM takes
+                WHERE course_id = %s
+                  AND sec_number = %s
+                  AND semester = %s
+                  AND year = %s
+                  AND status = 'enrolled'
+                """,
+                (course_id, sec_number, semester, int(year)),
+            )
+            if cursor.fetchone():
+                flash("Cannot delete section: students are currently registered in this section.")
+                return redirect(url_for("admin_read_all_sections"))
+            
+            # instructor
+            cursor.execute(
+                """
+                SELECT *
+                FROM teaches
+                WHERE course_id = %s
+                  AND sec_number = %s
+                  AND semester = %s
+                  AND year = %s
+                """,
+                (course_id, sec_number, semester, int(year)),
+            )
+            if cursor.fetchone():
+                flash("Cannot delete section: an instructor is assigned to this section.")
+                return redirect(url_for("admin_read_all_sections"))
+            ########## ########## ########## ########## ########## ########## #########
 
             try:
                 cursor.callproc("section_delete", [course_id, sec_number, semester, int(year)])
@@ -1362,11 +1599,11 @@ def create_time_slot():
             except pymysql.IntegrityError as e:
                 db.rollback()
                 if e.args[0] == 1062:
-                    flash("Duplicate entry: Time Slot ID already exists.")
+                    flash(f"Duplicate entry: Time Slot ID already exists.")
                 elif e.args[0] in (3819, 4025):
-                    flash("Invalid Time: Start time must be earlier than end time.")
+                    flash(f"Invalid Time: Start time must be earlier than end time.")
                 else:
-                    flash(f"Database constraint error: {e.args[1]}")
+                    flash("Database constraint error: Invalid input or referenced record.")
 
             except Exception:
                 db.rollback()
@@ -1424,9 +1661,9 @@ def update_time_slot():
                 except pymysql.IntegrityError as e:
                     db.rollback()
                     if e.args[0] in (3819, 4025):
-                        flash("Invalid Time: Start time must be earlier than end time.")
+                        flash(f"Invalid Time: Start time must be earlier than end time.")
                     else:
-                        flash(f"Database constraint error: {e.args[1]}")
+                        flash(f"Database constraint error: Invalid input or referenced record.")
 
                 except Exception:
                     db.rollback()
@@ -1453,8 +1690,34 @@ def delete_time_slot():
     try:
         with db.cursor() as cursor:
             time_slot_id = request.form.get("time_slot_id") or request.args.get("time_slot_id")
-            if not time_slot_id:
+
+            # Validate: Check invalid input
+            cursor.execute(
+                """
+                SELECT *
+                FROM time_slot
+                WHERE time_slot_id = %s
+                """,
+                (time_slot_id,),
+            )
+            if not cursor.fetchone():
+                flash("Invalid Time Slot: The specified time slot does not exist.")
                 return redirect(url_for("admin_read_all_time_slots"))
+
+            ########## ########## ########## ########## ########## ########## #########
+            # DB Constraint: Prevent deletion if sections are using this time slot
+            cursor.execute(
+                """
+                SELECT *
+                FROM section
+                WHERE time_slot_id = %s
+                """,
+                (time_slot_id,),
+            )
+            if cursor.fetchone():
+                flash("Cannot delete time slot: sections are currently assigned to this time slot.")
+                return redirect(url_for("admin_read_all_time_slots"))
+            ########## ########## ########## ########## ########## ########## #########
 
             try:
                 cursor.callproc("time_slot_delete", [time_slot_id])
@@ -1510,9 +1773,9 @@ def assign_instructorToSection():
                 if e.args[0] == 1062:
                     flash(f"Duplicate entry: Teaches ID '{teaches_id}' or assignment already exists.")
                 elif e.args[0] == 1452:
-                    flash("Invalid reference: Instructor ID or Section does not exist.")
+                    flash(f"Invalid reference: Instructor ID or Section does not exist.")
                 else:
-                    flash(f"Database constraint error: {e.args[1]}")
+                    flash(f"Database constraint error: Invalid input or referenced record.")
 
             except Exception:
                 db.rollback()
@@ -1564,7 +1827,7 @@ def modify_instructorToSection():
                 or year is not None
             ):
                 if not teaches_id or not course_id or not sec_number or not semester or not year:
-                    flash("Please enter all 5 fields to load an assignment.")
+                    flash(f"Please enter all 5 fields to load an assignment.")
                     return redirect(url_for("admin_instructor_to_section"))
 
             teach = None
@@ -1617,11 +1880,11 @@ def modify_instructorToSection():
                 except pymysql.IntegrityError as e:
                     db.rollback()
                     if e.args[0] == 1062:
-                        flash("Duplicate entry: This assignment already exists.")
+                        flash(f"Duplicate entry: This assignment already exists.")
                     elif e.args[0] == 1452:
-                        flash("Invalid reference: Instructor ID or Section does not exist.")
+                        flash(f"Invalid reference: Instructor ID or Section does not exist.")
                     else:
-                        flash(f"Database constraint error: {e.args[1]}")
+                        flash(f"Database constraint error: Invalid input or referenced record.")
 
                 except Exception:
                     db.rollback()
@@ -1650,7 +1913,7 @@ def remove_instructorToSection():
         year = request.form.get("year")
 
         if not teaches_id or not course_id or not sec_number or not semester or not year:
-            flash("Teaches ID, Course ID, Section Number, Semester, and Year are required.")
+            flash(f"Teaches ID, Course ID, Section Number, Semester, and Year are required.")
             return redirect(url_for("admin_instructor_to_section"))
 
 
@@ -1672,6 +1935,24 @@ def remove_instructorToSection():
                     f"Invalid assignment: Teaches ID '{teaches_id}' with the specified section does not exist."
                 )
                 return redirect(url_for("admin_instructor_to_section"))
+
+            ########## ########## ########## ########## ########## ########## #########
+            # DB Constraint: Prevent deletion if instructor is assigned
+            cursor.execute(
+                """
+                SELECT * FROM takes
+                WHERE course_id = %s
+                  AND sec_number = %s
+                  AND semester = %s
+                  AND year = %s
+                  AND status = 'enrolled'
+                """,
+                (course_id, sec_number, semester, int(year)),
+            )
+            if cursor.fetchone():
+                flash(f"Cannot remove instructor: instructor is assigned to teach a class.")
+                return redirect(url_for("admin_instructor_to_section"))
+            ########## ########## ########## ########## ########## ########## #########
             
             try:
                 cursor.callproc(
@@ -1684,9 +1965,9 @@ def remove_instructorToSection():
             except pymysql.IntegrityError as e:
                 db.rollback()
                 if e.args[0] == 1451:
-                    flash("Cannot remove assignment: It is currently referenced by other records.")
+                    flash(f"Cannot remove assignment: It is currently referenced by other records.")
                 else:
-                    flash(f"Database constraint error: {e.args[1]}")
+                    flash(f"Database constraint error: Invalid input or referenced record.")
 
             except Exception:
                 db.rollback()
