@@ -1950,7 +1950,7 @@ def remove_instructorToSection():
                 (course_id, sec_number, semester, int(year)),
             )
             if cursor.fetchone():
-                flash(f"Cannot remove instructor: instructor is assigned to teach a class.")
+                flash(f"Cannot remove instructor: students are currently enrolled in this section.")
                 return redirect(url_for("admin_instructor_to_section"))
             ########## ########## ########## ########## ########## ########## #########
             
